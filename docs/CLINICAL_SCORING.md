@@ -2,6 +2,8 @@
 
 **Status: FOR CLINICAL REVIEW. Not yet reviewed by a pediatric clinician.**
 
+**Interim basis (owner statement, 2026-11-30).** Until that review happens, the thresholds below are a common-sense proxy drawn, by the owner's account, from a public internet search for appropriate pediatric vital-sign measures. This document does not cite those sources. The values are unreviewed and are not for clinical use.
+
 This document is a complete, hand-extracted transcription of every threshold and
 score weight in the OBSERVE pediatric vitals risk engine
 (`observe_consolidated.py`), cross-checked against the source line by line. It

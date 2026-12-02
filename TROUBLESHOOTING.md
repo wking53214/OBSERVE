@@ -559,7 +559,6 @@ curl http://localhost:9090/metrics
 2. **Search documentation:**
    - [README.md](README.md) — Overview
    - [DEPLOYMENT.md](sentinel_os/DEPLOYMENT.md) — Deployment guide
-   - [SETUP_GUIDE.md](SETUP_GUIDE.md) — Step-by-step setup
 
 3. **Create a GitHub issue** with:
    - Clear description of the problem

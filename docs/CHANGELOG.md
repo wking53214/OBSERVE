@@ -3,6 +3,19 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-02 (vendored sentinel_os copy retired)
+
+- **`sentinel_os/` removed** (362 files and one symbolic link), with
+  `CONTRIBUTING.md`, `TROUBLESHOOTING.md` and `RECONCILE_HARNESS_PLAN.md`,
+  which described only that copy. All are kept verbatim in Graveyard at
+  `OBSERVE/2026-12-02-vendored-sentinel_os/`. No root file imported the copy.
+- **`VendoredCopyStaysInSync` keeps the root pins only.** It no longer
+  checks the eight engine files inside the copy (owner-approved test edit).
+- **CI runs only OBSERVE's own suites** (root and `dynamics/`). The copy's
+  non-blocking suite, its Redis, Postgres and TLS setup, and the ruff and
+  bandit steps that only ever checked the copy are gone. Known gap: root
+  code has never been linted (255 ruff findings); see `VENDORED.md`.
+
 ## 2026-12-01 (dynamics rebuild added)
 
 - **New `dynamics/` folder** holds the November 2026 generic detector

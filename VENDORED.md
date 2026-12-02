@@ -1,5 +1,9 @@
 # Vendored files
 
+Status note (2026-12-02): the `sentinel_os/` copy was retired to Graveyard (`OBSERVE/2026-12-02-vendored-sentinel_os/`). Every row below for a `sentinel_os/` path is history: those files are no longer in this repository. The root rows and their pins are unchanged and still checked by `test_observe_invariants.py::VendoredCopyStaysInSync`.
+
+Known gaps (2026-12-02): CI's ruff and bandit steps ran in `working-directory: sentinel_os`, so they only ever checked the copy and were removed with it. The root code has never been linted: ruff 0.15.22 (the pin CI used) reports 255 findings on it. bandit at medium severity and above reports none (checked 2026-12-02, excluding `Tests/`).
+
 Status note (2026-11-19, PR-4): the root engine files were re-synced to observe-perceive `d5962621321c791e79129bcfb807b5ee6e9eaa58` (`d596262`, main). Eight files now: the earlier five plus `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`, which the current engine imports. The scoring differences against the old engine are listed in `docs/ENGINE_RESYNC_DIFFERENCES.md` and need a clinical reviewer. The `sentinel_os/` copy is NOT re-synced here and still holds the older snapshot below.
 
 Status note (2026-11-15): the pins below were last checked against this repo, not against current upstream. Upstream observe-perceive has moved past `e818659`; see `UPSTREAM.md`.

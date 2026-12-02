@@ -508,13 +508,12 @@ class I3_ParameterSetVersionIsBoundIntoProvenance(unittest.TestCase):
 
 
 class VendoredCopyStaysInSync(unittest.TestCase):
-    """The copied engine files: root is observe-perceive at one recorded commit, and sentinel_os/ is root.
+    """The copied engine files: root is observe-perceive at one recorded commit.
 
-    Restored by PR-4 of RECONCILE_UPSTREAM_PLAN.md. From 2026-10-29 until then this was a stopgap that pinned
-    sentinel_os/observe_consolidated.py separately, because it was an older engine. Now every one of the eight
-    files must be byte-identical between root and sentinel_os/ (review finding 8's original assertion, widened
-    to the engine's sibling modules), and root stays pinned to the upstream commit it was copied from. Fails
-    loudly, never skips, if either side or any pin changes unexpectedly.
+    Restored by PR-4 of RECONCILE_UPSTREAM_PLAN.md. Until 2026-12-02 this also required the eight files to be
+    byte-identical in the vendored sentinel_os/ copy; that copy was retired to Graveyard on 2026-12-02
+    (OBSERVE/2026-12-02-vendored-sentinel_os/), so only the root pins remain. Fails loudly, never skips, if
+    any pin changes unexpectedly.
     """
 
     # Root: observe-perceive 8d70b95b427854857aeae1bc304e6db2f18687d0 (main on 2026-11-23). Also recorded in VENDORED.md.
@@ -529,7 +528,7 @@ class VendoredCopyStaysInSync(unittest.TestCase):
         "log_redaction.py": "8a499683eef8bfc4c9f4215f6296ee60dfb4fdb059c7d94b94145302b3935b12",
         "logic_stamp.py": "ce2ba57778b4a447c822622c3bfe91034056881d3c65f3a634cf9bb7d56abd2b",
     }
-    def test_root_is_the_pinned_upstream_engine_and_sentinel_os_is_identical_to_root(self):
+    def test_root_is_the_pinned_upstream_engine(self):
         here = pathlib.Path(__file__).parent
         for name, pin in self.ROOT_PINS.items():
             path = here / name
@@ -540,27 +539,19 @@ class VendoredCopyStaysInSync(unittest.TestCase):
                 msg=(
                     f"{name} no longer matches observe-perceive {self.ROOT_UPSTREAM_COMMIT}. These files are "
                     "copied, never edited here. If this was a deliberate re-sync, update the pins here and "
-                    "in VENDORED.md together, and copy the same file into sentinel_os/."
+                    "in VENDORED.md together."
                 ),
-            )
-            vendored = here / "sentinel_os" / name
-            self.assertTrue(vendored.exists(), f"sentinel_os/{name} is missing")
-            self.assertEqual(
-                vendored.read_bytes(),
-                path.read_bytes(),
-                msg=f"sentinel_os/{name} is not byte-identical to the root {name}; re-sync them together",
             )
         manifest = (here / "VENDORED.md").read_text(encoding="utf-8")
         for pin in self.ROOT_PINS.values():
             self.assertIn(pin, manifest, msg="VENDORED.md does not record the same pin as this test")
         for name in self.ROOT_PINS:
-            for listed in (name, f"sentinel_os/{name}"):
-                rows = [ln for ln in manifest.splitlines() if ln.startswith(f"| `{listed}` |")]
-                self.assertEqual(len(rows), 1, msg=f"VENDORED.md must have exactly one row for {listed}")
-                self.assertTrue(
-                    rows[0].rstrip().endswith("| identical |"),
-                    msg=f"VENDORED.md must declare {listed} as 'identical' to observe-perceive",
-                )
+            rows = [ln for ln in manifest.splitlines() if ln.startswith(f"| `{name}` |")]
+            self.assertEqual(len(rows), 1, msg=f"VENDORED.md must have exactly one row for {name}")
+            self.assertTrue(
+                rows[0].rstrip().endswith("| identical |"),
+                msg=f"VENDORED.md must declare {name} as 'identical' to observe-perceive",
+            )
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

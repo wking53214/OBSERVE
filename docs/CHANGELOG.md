@@ -3,6 +3,23 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-01 (dynamics rebuild added)
+
+- **New `dynamics/` folder** holds the November 2026 generic detector
+  rebuild (shared engine plus pediatric and adult configs) and its
+  PhysioNet 2019 evaluation tools. Research code, not wired into the root
+  engine. See `dynamics/README.md`.
+- **Adult config: blood pressure and temperature added as optional
+  signals** (SBP at or below 100 mmHg; temperature above 38.0 C). Off by
+  default; compared side by side with the original three-vital detector.
+- **Engine: optional channels never block scoring.** Default behavior is
+  unchanged (checked: identical scores and identical `validate.py`
+  output against the previous engine).
+- **Evaluation: lead time now counts from the last alarm run before the
+  label hour**, reported as a median. The earlier "about 57 hours" figure
+  measured from the first crossing in the stay and is withdrawn.
+- **CI: new blocking step runs the `dynamics/` tests and self-checks.**
+
 ## 2026-08-28 (follow-up, after PR #1)
 
 - **`PARAMETER_SET_VERSION` scope stated honestly.** It attests the named

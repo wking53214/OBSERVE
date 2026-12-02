@@ -3,6 +3,16 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-02 (root code linted)
+
+- **ruff and bandit check OBSERVE's own code in CI** (ruff pinned at
+  0.15.22, bandit at medium severity and above). This closes the known gap
+  recorded when the vendored copy was retired.
+- **28 lint findings fixed in the four clinical adapters**: 19 unused
+  imports removed and 9 one-line `if` statements split. No behaviour change.
+- **`ruff.toml` excludes the two reconstructed `*_source.py` records**, which
+  do not compile and are kept as they are.
+
 ## 2026-12-02 (vendored sentinel_os copy retired)
 
 - **`sentinel_os/` removed** (362 files and one symbolic link), with

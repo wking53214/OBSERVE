@@ -1,0 +1,9 @@
+# ruff settings for OBSERVE. CI runs the pinned ruff 0.15.22 with its default rules on the whole repository.
+#
+# The two files below are reconstructions of originals that survive only in flattened form (see the header of
+# each file and the .flattened copy beside it). They are kept as records, nothing imports them, they do not
+# compile, and they are not edited to satisfy a linter. 227 of the 255 findings recorded on 2026-12-02 were in them.
+extend-exclude = [
+    "clinical_governance_ledger_source.py",
+    "perceive_policy_enforcement_source.py",
+]

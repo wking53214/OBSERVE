@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import math
 import time
-from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Type
+from typing import Any, Dict, Optional, Type
 
 # =====================================================================
 # GOVERNANCE REGISTRY AND DECORATOR
@@ -66,17 +63,24 @@ class RiskAssessmentAdaptersModule:
    }
 
    def _get_age_group(self, age_months: Optional[int]) -> str:
-       if age_months is None: return "generic"
-       if age_months < 3: return "neonatal"
-       if age_months < 12: return "infant"
-       if age_months < 36: return "toddler"
+       if age_months is None:
+          return "generic"
+       if age_months < 3:
+          return "neonatal"
+       if age_months < 12:
+          return "infant"
+       if age_months < 36:
+          return "toddler"
        return "child"
 
    def _regime_distribution(self, score: float) -> Dict[str, float]:
        score = max(0.0, min(1.0, score))
-       if score >= 0.75: return {"stable": 0.05, "caution": 0.10, "warning": 0.25, "critical": 0.60}
-       if score >= 0.50: return {"stable": 0.10, "caution": 0.20, "warning": 0.55, "critical": 0.15}
-       if score >= 0.25: return {"stable": 0.35, "caution": 0.50, "warning": 0.12, "critical": 0.03}
+       if score >= 0.75:
+          return {"stable": 0.05, "caution": 0.10, "warning": 0.25, "critical": 0.60}
+       if score >= 0.50:
+          return {"stable": 0.10, "caution": 0.20, "warning": 0.55, "critical": 0.15}
+       if score >= 0.25:
+          return {"stable": 0.35, "caution": 0.50, "warning": 0.12, "critical": 0.03}
        return {"stable": 0.88, "caution": 0.08, "warning": 0.03, "critical": 0.01}
 
    def process(self, payload: Dict[str, Any]) -> Dict[str, Any]:

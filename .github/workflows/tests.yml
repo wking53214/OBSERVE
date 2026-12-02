@@ -163,6 +163,16 @@ jobs:
           # default import mode. This is a real gate — not `|| true`.
           python -m pytest test_observe_consolidated.py test_observe_invariants.py test_observe_clinical_risk_adapter.py test_engine_resync_differential.py test_escalation_fixes.py -v --tb=short
 
+      - name: Run dynamics rebuild suite
+        if: always()
+        working-directory: ${{ github.workspace }}/dynamics
+        run: |
+          # The generic detector rebuild (dynamics/) uses flat imports and its
+          # own synthetic data. Stdlib + numpy + pytest only. Real gate.
+          python -m pytest -q --tb=short
+          python validate.py
+          python eval_physionet.py
+
       - name: Lint (ruff)
         if: always()
         run: |

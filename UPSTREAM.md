@@ -9,9 +9,15 @@ where they came from or when they were last synced. This file and
 | --- | --- | --- | --- |
 | observe-perceive | `test_observe_consolidated.py` | `717c2e2` | 2026-09-07 |
 | observe-perceive | `observe_consolidated.py`, `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py`, `logic_stamp.py` (root, byte-identical) | `d596262` | 2026-11-19 |
-| sentinel_os (`sentinel_os/` subtree) | `sentinel_os/` | `ddedd12` | 2026-09-07 |
-| GSA-815 | `sentinel_os/` (files that live in GSA-815) | `44ee595` | 2026-09-07 |
-| sentinel_os | `sentinel_os/queue_schema.py` (one file) | `b5d8e78` | 2026-10-29 |
+| sentinel_os (`sentinel_os/` subtree) | `sentinel_os/` (retired 2026-12-02) | `ddedd12` | 2026-09-07 |
+| GSA-815 | `sentinel_os/` (files that live in GSA-815; retired 2026-12-02) | `44ee595` | 2026-09-07 |
+| sentinel_os | `sentinel_os/queue_schema.py` (one file; retired 2026-12-02) | `b5d8e78` | 2026-10-29 |
+
+Status note (2026-12-02): the `sentinel_os/` subtree was retired to Graveyard
+(`OBSERVE/2026-12-02-vendored-sentinel_os/`), together with `CONTRIBUTING.md`,
+`TROUBLESHOOTING.md` and `RECONCILE_HARNESS_PLAN.md`, which described only that
+tree. OBSERVE's own code never imported it. observe-perceive is now the only
+upstream with files here. The rest of this file is the record as it stood.
 
 What was tried on 2026-09-07 and what it showed:
 

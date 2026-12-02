@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import math
 import time
-from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type
+from typing import Any, Dict, List, Type
 
 # =====================================================================
 # GOVERNANCE REGISTRY AND DECORATOR
@@ -32,8 +30,10 @@ class PolicyGateProcessorModule:
    @staticmethod
    def _evaluate_boundary(req: Dict[str, Any]) -> Dict[str, Any]:
        v = []
-       if not req.get("request_id"): v.append("missing id")
-       if not req.get("request_type"): v.append("missing type")
+       if not req.get("request_id"):
+          v.append("missing id")
+       if not req.get("request_type"):
+          v.append("missing type")
        allowed = {"escalate_patient", "modify_rule", "export_data", "emergency_override"}
        if req.get("request_type") not in allowed:
            v.append("invalid type")

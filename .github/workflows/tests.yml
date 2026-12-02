@@ -10,9 +10,8 @@ jobs:
   test:
     # OBSERVE's own suites. The vendored sentinel_os/ copy, its non-blocking test run, and the Redis,
     # Postgres, TLS and OS-identity setup it needed were retired to Graveyard on 2026-12-02
-    # (OBSERVE/2026-12-02-vendored-sentinel_os/). The ruff and bandit steps went with it: they ran with
-    # working-directory sentinel_os, so they only ever checked the copy. The root code has never been
-    # linted (ruff 0.15.22 reports 255 findings on it); see VENDORED.md, "Known gaps".
+    # (OBSERVE/2026-12-02-vendored-sentinel_os/). The ruff and bandit steps it had only ever checked
+    # the copy; since 2026-12-02 they check this repository's own code (see the last two steps).
     runs-on: ubuntu-latest
 
     steps:
@@ -29,6 +28,9 @@ jobs:
           # The root suite is stdlib-only; dynamics/ needs numpy. Same pins the
           # retired sentinel_os/requirements.txt gave this job.
           pip install "pytest==7.4.0" "numpy>=2.1,<2.9"
+          # ruff is pinned: its default rule set changes between releases (0.16.0 added
+          # categories), so bump this pin on purpose and fix what the new set flags.
+          pip install ruff==0.15.22 bandit
 
       - name: Run OBSERVE root suite
         run: |
@@ -46,6 +48,20 @@ jobs:
           python -m pytest -q --tb=short
           python validate.py
           python eval_physionet.py
+
+      - name: Lint (ruff)
+        if: always()
+        run: |
+          # Real gate on the whole repository. ruff.toml excludes the two
+          # reconstructed *_source.py records, which do not compile and are not
+          # edited to satisfy a linter (see the comment in ruff.toml).
+          ruff check .
+
+      - name: Security scan (bandit)
+        if: always()
+        run: |
+          # Real gate at medium severity and above. None found on 2026-12-02.
+          bandit -r . -ll
 
   cns:
     # The optional CNS connector (cns_connector.py), with requirements-cns.txt installed. OBSERVE_REQUIRE_CNS=1 turns

@@ -113,6 +113,8 @@ No `pyproject.toml` at repo root. Not an installable observation package.
 
 No guarantee of sensitivity/specificity, calibration, or that this tree is the engine the orchestrator runs.
 
+The only real-data result in this repository is for the separate adult detector in `dynamics/`, not this engine: 73% sensitivity and 10% specificity on 500 PhysioNet 2019 subjects, with its provenance and caveats in [`dynamics/README.md`](dynamics/README.md). No real-data result for this engine is recorded here.
+
 ## 6. Inputs, Outputs & Type Contracts
 
 Live types live in `observe_consolidated.py` (also in observe-perceive): `VitalsSnapshot`-like records, fused verdict (`risk_score`, `regime`, `confidence`, `entropy`, `active_engines`, `triggered_rules`, `timestamp`, `audit_hash`, `escalation_required`, `decision_fingerprint`). α's `VitalsObservation` is a strict subset.

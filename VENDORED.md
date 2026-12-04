@@ -17,21 +17,22 @@ Generated 2026-09-07. sentinel_os/ subtree: {'unique': 209, 'diverged': 53, 'ide
 ## Root pins and identity (restored by PR-4, 2026-11-22)
 
 The root engine and its seven sibling modules are observe-perceive
-`8d70b95b427854857aeae1bc304e6db2f18687d0`, copied byte-for-byte and never edited here. Since PR-4 of
+`cdb4e418975c02c809bd7e7a67a7ccde79190819`, copied byte-for-byte and never edited here. (Re-synced on 2026-12-04 from
+`8d70b95`; only `observe_consolidated.py` changed. The other seven are byte-identical at both commits.) Since PR-4 of
 `RECONCILE_UPSTREAM_PLAN.md`, `sentinel_os/` holds byte-identical copies of the same eight files. From 2026-10-29
 until then a stopgap pinned `sentinel_os/observe_consolidated.py` separately, because it was an older engine
 (`bca7a70`) that still held a worsening patient at WARNING during the escalation lock.
 
 | Pin | File | Upstream commit | sha256 |
 | --- | --- | --- | --- |
-| root | `observe_consolidated.py` | `8d70b95` | `e947efb387a7b6ddbba9253e4f3d3fd24d805badfa5812d6155b0f8db0a19d5b` |
-| root | `cassette.py` | `8d70b95` | `71b68245390e6f0706f57546839dbd3c28982d98ed522b1e81df88e3af24f8af` |
-| root | `pediatric_cassette.py` | `8d70b95` | `af9d14d3559849a3e50d8e86c5ca6ef15588e929f4a4f80dfe1ecdd2c34d0157` |
-| root | `kalman_trajectory.py` | `8d70b95` | `03be64ba12cbcb3c9fce5b0e20d839bac83537775bbc1a09f9d6c6f45a2e5e9a` |
-| root | `governance_contracts.py` | `8d70b95` | `b483c91bab6a39f2180b69006bad43c525128b3d749b40e1d9db121c4f99b7e2` |
-| root | `clinical_settings.py` | `8d70b95` | `6afb3e3557687372c263d3cf86b368eddb1a583561d306b8f6cfa31a962adbc0` |
-| root | `log_redaction.py` | `8d70b95` | `8a499683eef8bfc4c9f4215f6296ee60dfb4fdb059c7d94b94145302b3935b12` |
-| root | `logic_stamp.py` | `8d70b95` | `ce2ba57778b4a447c822622c3bfe91034056881d3c65f3a634cf9bb7d56abd2b` |
+| root | `observe_consolidated.py` | `cdb4e41` | `1bae794a02c0924ae837ea29fdbc3fb486ea0327cc5d7c5a80127eb80dcff808` |
+| root | `cassette.py` | `cdb4e41` | `71b68245390e6f0706f57546839dbd3c28982d98ed522b1e81df88e3af24f8af` |
+| root | `pediatric_cassette.py` | `cdb4e41` | `af9d14d3559849a3e50d8e86c5ca6ef15588e929f4a4f80dfe1ecdd2c34d0157` |
+| root | `kalman_trajectory.py` | `cdb4e41` | `03be64ba12cbcb3c9fce5b0e20d839bac83537775bbc1a09f9d6c6f45a2e5e9a` |
+| root | `governance_contracts.py` | `cdb4e41` | `b483c91bab6a39f2180b69006bad43c525128b3d749b40e1d9db121c4f99b7e2` |
+| root | `clinical_settings.py` | `cdb4e41` | `6afb3e3557687372c263d3cf86b368eddb1a583561d306b8f6cfa31a962adbc0` |
+| root | `log_redaction.py` | `cdb4e41` | `8a499683eef8bfc4c9f4215f6296ee60dfb4fdb059c7d94b94145302b3935b12` |
+| root | `logic_stamp.py` | `cdb4e41` | `ce2ba57778b4a447c822622c3bfe91034056881d3c65f3a634cf9bb7d56abd2b` |
 
 `test_observe_invariants.py::VendoredCopyStaysInSync` fails loudly if a root file stops matching its pin, if any
 `sentinel_os/` copy stops being byte-identical to root, or if a row below stops declaring either `identical`.
@@ -42,6 +43,7 @@ OBSERVE's own and is not a copy.
 
 ## Re-sync log
 
+- 2026-12-04: root `observe_consolidated.py` re-synced from observe-perceive `cdb4e41` (main, PR #120). Upstream renamed `RiskAdapters.bayesian` to `RiskAdapters.zscore_deviation` and `BayesianFusion` to `ConfidenceWeightedFusion` (finding DR-G3-005; the old names stay as aliases and the engine key `"bayesian"` is unchanged), and an unreadable epistemic status in the sentinel adapter now maps to UNKNOWN, not INFERRED (S36-100). `ENGINE_LOGIC_DIGEST` moved, so `logic_version` and decision fingerprints differ; upstream reports no verdict changed for its 14 fixed readings. The other seven root files were already byte-identical to `cdb4e41`. One rule-5 test edit: `test_observe_invariants.py::VendoredCopyStaysInSync`, its pin for this file and its upstream commit only.
 - 2026-11-22 (PR-4): `sentinel_os/observe_consolidated.py` and the seven modules it needs (`cassette`, `pediatric_cassette`, `kalman_trajectory`, `governance_contracts`, `clinical_settings`, `log_redaction`, `logic_stamp`; the last three were missing) copied from root, so `sentinel_os/` is byte-identical to root for all eight. The older `sentinel_os/` engine (`bca7a70`) held a WARNING patient who worsened to CRITICAL at WARNING during the escalation lock; the current one escalates. One rule-5 test edit: `sentinel_os/test_observe_consolidated.py::TestEscalationPolicy::test_escalation_lock_prevents_immediate_re_escalation`, now asserting upstream's behaviour with upstream's lines. Full `sentinel_os/` suite with Postgres and Redis and the pinned requirements: 1006 passed, 5 failed, 6 skipped before and after (the same five; see the PR). The other `sentinel_os/` files PR-3 synced to `bca7a70` (`perceive_consolidated`, `clinical_governance_system` and their tests, `compliance_exporters`) were not moved by PR-4.
 - 2026-11-19 (PR-3): ten observe-perceive-derived files in `sentinel_os/` (`observe_consolidated`, `perceive_consolidated`, `clinical_governance_system`, `kalman_trajectory`, `governance_contracts`, `compliance_exporters` and the four test files for them) re-synced byte-for-byte from observe-perceive `bca7a70`, and `cassette.py` and `pediatric_cassette.py` added. `sentinel_os/observe_consolidated.py` is now byte-identical to the root copy. The oxygen case (SpO2 86, age 24 months, with and without history, age missing, negative or not a number) gave the same five results before and after.
 

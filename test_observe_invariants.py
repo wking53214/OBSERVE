@@ -516,10 +516,10 @@ class VendoredCopyStaysInSync(unittest.TestCase):
     any pin changes unexpectedly.
     """
 
-    # Root: observe-perceive 8d70b95b427854857aeae1bc304e6db2f18687d0 (main on 2026-11-23). Also recorded in VENDORED.md.
-    ROOT_UPSTREAM_COMMIT = "8d70b95b427854857aeae1bc304e6db2f18687d0"
+    # Root: observe-perceive cdb4e418975c02c809bd7e7a67a7ccde79190819 (main on 2026-12-04). Also recorded in VENDORED.md.
+    ROOT_UPSTREAM_COMMIT = "cdb4e418975c02c809bd7e7a67a7ccde79190819"
     ROOT_PINS = {
-        "observe_consolidated.py": "e947efb387a7b6ddbba9253e4f3d3fd24d805badfa5812d6155b0f8db0a19d5b",
+        "observe_consolidated.py": "1bae794a02c0924ae837ea29fdbc3fb486ea0327cc5d7c5a80127eb80dcff808",
         "cassette.py": "71b68245390e6f0706f57546839dbd3c28982d98ed522b1e81df88e3af24f8af",
         "pediatric_cassette.py": "af9d14d3559849a3e50d8e86c5ca6ef15588e929f4a4f80dfe1ecdd2c34d0157",
         "kalman_trajectory.py": "03be64ba12cbcb3c9fce5b0e20d839bac83537775bbc1a09f9d6c6f45a2e5e9a",

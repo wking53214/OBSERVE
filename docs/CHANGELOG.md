@@ -3,6 +3,16 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-04 (reviewer decisions recorded beside the output)
+
+- **`clinician_review.py` added** (finding DR-G3-006). `record_review`
+  records a named reviewer's regime and reason for a verdict as a
+  `CLINICIAN_REVIEW` entry in the engine's own audit ledger, next to the
+  system's recorded regime and risk; `reviewed_regime` returns the latest
+  reviewer regime, or the verdict's own regime when there is no review. The
+  engine and its outputs are unchanged, with or without a review. Tested in
+  `test_clinician_review.py`. This is a seam, not a clinical validation.
+
 ## 2026-12-02 (root code linted)
 
 - **ruff and bandit check OBSERVE's own code in CI** (ruff pinned at

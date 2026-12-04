@@ -39,7 +39,7 @@ jobs:
           # explicitly, as before. This is a real gate, not `|| true`.
           # test_domain_signal_validator.py and test_observe_gate_sync.py were
           # never in this list until 2026-12-02 (both stdlib-only, both pass).
-          python -m pytest test_observe_consolidated.py test_observe_invariants.py test_observe_clinical_risk_adapter.py test_engine_resync_differential.py test_escalation_fixes.py test_domain_signal_validator.py test_observe_gate_sync.py test_coverage_boundary.py -v --tb=short
+          python -m pytest test_observe_consolidated.py test_observe_invariants.py test_observe_clinical_risk_adapter.py test_engine_resync_differential.py test_escalation_fixes.py test_domain_signal_validator.py test_observe_gate_sync.py test_coverage_boundary.py test_clinician_review.py -v --tb=short
 
       - name: Run dynamics rebuild suite
         if: always()

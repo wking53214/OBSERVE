@@ -31,6 +31,7 @@ UNDER_TEST = frozenset({
     "cassette.py",
     "clinical_settings.py",
     "clinical_signal_validator_adapter.py",
+    "clinician_review.py",
     "cns_connector.py",
     "governance_contracts.py",
     "kalman_trajectory.py",

@@ -77,6 +77,7 @@ What actually lives in this checkout:
 |---|---|
 | `observe_consolidated.py` | The OBSERVE engine: RiskAdapters, EscalationPolicy, fusion. **Copied byte-for-byte from observe-perceive `d596262`** (never edited here), with its seven sibling modules `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`. |
 | `observe_engine_gate.py` | OBSERVE's own: the one place that chooses when the behavioral engine runs (`conservative_legacy`, OBSERVE's rule, until a pediatrician signs off upstream's widened rule). |
+| `clinician_review.py` | OBSERVE's own: records a human reviewer's regime for a verdict as a `CLINICIAN_REVIEW` entry in the engine's audit ledger, beside the system output, which it never changes (`reviewed_regime` gives the reviewer's regime when there is one). A seam, not a validation: nothing here is for clinical use. |
 | `observe_clinical_risk_adapter.py` and `clinical_*` | Clinical wiring. Three files in this tree do not import (EXECUTED 2026-11-16): `clinical_capacity_orchestration_source.py` needs a `perceive_consolidated` module that is not here, and `clinical_governance_ledger_source.py` and `perceive_policy_enforcement_source.py` are reconstructed files that raise a SyntaxError. No root test covers the capacity, ledger or policy adapters. |
 | `perceive_policy_enforcement_*` | PERCEIVE copies / flattened sources — **policy code in an observation repo**. |
 | `docs/CLINICAL_SCORING.md` | Scoring notes. |

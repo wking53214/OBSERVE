@@ -255,7 +255,7 @@ reading (§5c).
 > **Review Q4a.4** — the "35.0°C" hypothermia cut and the "88%" critical-O2 cut
 > are the only two heuristic thresholds that are **not** age-adjusted. Correct?
 
-### 4b. Bayesian adapter  (`RiskAdapters.bayesian`, lines 402–444)
+### 4b. Z-score deviation adapter  (`RiskAdapters.zscore_deviation`, formerly `RiskAdapters.bayesian`, lines 402–444)
 
 Runs on the "heavy path" (§6). Scores by how many standard deviations a vital
 sits from its expected value.
@@ -268,10 +268,10 @@ age band, turns each z-score into a 0 to 1 deviation weight, and adds the
 weighted term for each vital whose z-score passes its cut (below). The
 "likelihood" factors below are those deviation weights, not likelihoods of any
 model. The confidence of 0.85 is a constant, not a posterior probability. Read
-it as a **z-score deviation adapter**. The method and its engine id are still
-named `bayesian` because `observe_consolidated.py` is a byte-identical copy of
-observe-perceive and is never edited here (`UPSTREAM.md`); a rename belongs
-upstream, and keeping `bayesian` as an alias there keeps every caller working.
+it as a **z-score deviation adapter**. Upstream renamed the method to
+`RiskAdapters.zscore_deviation` (observe-perceive `cdb4e41`, re-synced here on
+2026-12-04); `bayesian` stays as an alias, and the engine id is still `bayesian`
+so stored records and callers keep working.
 
 - SpO2 expected = (band `o2_low` + 100) / 2, SD = **3.0**
 - HR expected = (band `hr_high` + band `hr_low`) / 2, SD = (`hr_high` − `hr_low`) / 4
@@ -431,14 +431,15 @@ An axis value ≥ 0.5 emits a `PHYSIO_<AXIS>` finding. Confidence = 0.45 + 0.50�
 
 ## 5. Fusion, regime mapping, and escalation
 
-### 5a. Fusion  (`BayesianFusion.fuse`, lines 848–902)
+### 5a. Fusion  (`ConfidenceWeightedFusion.fuse`, formerly `BayesianFusion.fuse`, lines 848–902)
 
 **The class name is historical; this is not Bayesian fusion** (finding
 DR-G3-005, checked against the code on 2026-12-04). No prior is updated and no
 posterior is computed: it is a confidence-weighted average (a linear opinion
 pool) of the engines' risk scores and of their regime distributions, with the
 syndrome floor below. The engines' confidences come from fixed rules in each
-adapter, not from calibrated probabilities. The same upstream-only rename applies as in §4b.
+adapter, not from calibrated probabilities. Upstream renamed the class to `ConfidenceWeightedFusion` in the same change as
+§4b; `BayesianFusion` stays as an alias.
 
 - Engines that **abstained** are excluded entirely (an engine saying "no data"
   must not dilute an engine that detected something).

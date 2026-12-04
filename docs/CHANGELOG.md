@@ -3,6 +3,25 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-04 (PhysioNet result provenance)
+
+- **`dynamics/README.md` corrected** (finding DR-G7-006). The owner's
+  PhysioNet 2019 run is dated 2026-06-23, not November; the counts
+  (33/410/45/12 at threshold 0.7), the command, the missing results file
+  and the code-version caveat are now stated. The root `README.md` says
+  the result belongs to the `dynamics/` detector, not the root engine.
+  Not rerun; reproducing it needs the Challenge data.
+
+## 2026-12-04 (reviewer decisions recorded beside the output)
+
+- **`clinician_review.py` added** (finding DR-G3-006). `record_review`
+  records a named reviewer's regime and reason for a verdict as a
+  `CLINICIAN_REVIEW` entry in the engine's own audit ledger, next to the
+  system's recorded regime and risk; `reviewed_regime` returns the latest
+  reviewer regime, or the verdict's own regime when there is no review. The
+  engine and its outputs are unchanged, with or without a review. Tested in
+  `test_clinician_review.py`. This is a seam, not a clinical validation.
+
 ## 2026-12-02 (root code linted)
 
 - **ruff and bandit check OBSERVE's own code in CI** (ruff pinned at

@@ -3,6 +3,16 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-04 (engine re-synced from observe-perceive cdb4e41)
+
+- **`observe_consolidated.py` re-synced** (findings DR-G3-005 and
+  S36-100). Upstream renamed `RiskAdapters.bayesian` to
+  `RiskAdapters.zscore_deviation` and `BayesianFusion` to
+  `ConfidenceWeightedFusion`, keeping the old names as aliases and the
+  engine id `bayesian`, and maps an unreadable epistemic status to UNKNOWN.
+  Pins updated in `VENDORED.md` and `test_observe_invariants.py`;
+  `docs/CLINICAL_SCORING.md` sections 4b and 5a name the new classes.
+
 ## 2026-12-04 (PhysioNet result provenance)
 
 - **`dynamics/README.md` corrected** (finding DR-G7-006). The owner's

@@ -3,6 +3,15 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2026-12-04 (PhysioNet result provenance)
+
+- **`dynamics/README.md` corrected** (finding DR-G7-006). The owner's
+  PhysioNet 2019 run is dated 2026-06-23, not November; the counts
+  (33/410/45/12 at threshold 0.7), the command, the missing results file
+  and the code-version caveat are now stated. The root `README.md` says
+  the result belongs to the `dynamics/` detector, not the root engine.
+  Not rerun; reproducing it needs the Challenge data.
+
 ## 2026-12-04 (reviewer decisions recorded beside the output)
 
 - **`clinician_review.py` added** (finding DR-G3-006). `record_review`

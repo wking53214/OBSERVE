@@ -16,7 +16,7 @@ This folder holds the November 2026 rebuild of OBSERVE/PERCEIVE as one domain-ne
 
 ## Real-data result so far
 
-On 500 PhysioNet 2019 training subjects (45 septic, 455 not), the three-vital adult config (heart rate, breathing rate, oxygen) scored 73% sensitivity and about 10% specificity at threshold 0.7. Changing the rule weights did not change that. Run by the owner in Colab, Nov 2026. The earlier "about 57 hours" lead time from that run is not reliable; see below.
+On 500 PhysioNet 2019 training subjects (45 septic, 455 not), the three-vital adult config (heart rate, breathing rate, oxygen) scored 73% sensitivity and about 10% specificity at threshold 0.7. Changing the rule weights did not change that. At threshold 0.7 the counts were TP/FP/TN/FN 33/410/45/12 (sensitivity 33/45, specificity 45/455, PPV 7%). Run by the owner in Colab on 2026-06-23 with `eval_physionet.py <training folder> 500` on the PhysioNet/CinC Challenge 2019 training data; the console output was pasted into a chat and no results file was saved. Two caveats: that run used an earlier version of these scripts that is not in this repository, and the committed version has not been rerun on real data. The earlier "about 57 hours" lead time from that run is not reliable; see below.
 
 ## What changed in this version
 
@@ -28,7 +28,7 @@ On 500 PhysioNet 2019 training subjects (45 septic, 455 not), the three-vital ad
 
 ## Rerun on real data
 
-Point the evaluation at the PhysioNet training folder, the same way as the November run, with an optional subject limit. It prints one table per signal set, then the side-by-side comparison.
+Point the evaluation at the PhysioNet training folder, the same way as the June run, with an optional subject limit. It prints one table per signal set, then the side-by-side comparison.
 
 ## Known limits
 

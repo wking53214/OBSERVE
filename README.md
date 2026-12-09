@@ -5,7 +5,7 @@ Observation and state-assessment code for ≡TACK, with pediatric physiological 
 **Interim metrics (owner statement, 2026-11-30).** The owner states that, until a pediatric clinician reviews the scoring, the thresholds and metrics in use are a common-sense proxy drawn from a public internet search for appropriate pediatric vital-sign measures. This repository does not cite those sources, and a clinician has not verified them. Professional clinical review is required and is not yet done. Nothing here is for clinical use.
 
 
-Status: downstream copy plus a large vendored tree. Last checked 2026-11-19 at commit `32d5620`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
+Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
 
 ## Role Within ≡TACK
 
@@ -18,7 +18,7 @@ Status: downstream copy plus a large vendored tree. Last checked 2026-11-19 at c
 - **Verified versus declared.** Verified: root copy matches its pins (`VENDORED.md`, checked by `test_observe_invariants.py`). Declared only: the planned order below. The "paired with PERCEIVE" relationship is tested in observe-perceive, on its own copies of the engine and of PERCEIVE (`test_cns_composition.py`, observe-perceive PR #112, open at the time of writing), not here. Nothing in this repo is on the orchestrator path (observe-perceive's `GovernanceOrchestrator`).
 - **Governance and control design.** OBSERVE's output is evidence, not authority. A regime or escalation flag is a signal for a downstream stage. It is not a decision.
 
-## Known upstream fixes this copy lacks
+## Known upstream fixes (this copy was re-synced)
 
 **Root engine (re-synced 2026-11-23 to observe-perceive `8d70b95`, which carries new provisional age-band limits; see `UPSTREAM.md`). Earlier note (2026-11-19):** The root engine is observe-perceive `d596262`. Between `d596262` and observe-perceive's head `34894bb` the engine files are unchanged (INSPECTED with `git diff`, 2026-11-19), so the root engine is current. The four escalation fixes that earlier versions of this section listed (cooldown hiding a severity increase, dwell on an already-escalated patient who worsens, escalation state for an unrecorded reading, a hard rule averaged away by history) were part of this re-sync. Re-checking each one against the new engine has not been done.
 
@@ -128,7 +128,7 @@ observe-perceive:observe_consolidated.py  (LIVE)  ──copied──►  this re
         └── EscalationPolicy   ──► interconnected_zeta
 ```
 
-See `VENDORED.md` / `UPSTREAM.md` if present for the intended relationship.
+See `VENDORED.md` and `UPSTREAM.md` for the intended relationship.
 
 ## Install and quick start
 
@@ -143,11 +143,11 @@ The nested `sentinel_os/` suite and its non-blocking CI step were retired on 202
 
 ## Testing and verification
 
-EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. The nested `sentinel_os/` suite was not run (UNKNOWN). Clinical skips recorded upstream are not closed here.
+EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. Re-run 2026-12-09 at `00ae798`: 194 passed, 1 skipped without `requirements-cns.txt`, 225 passed with it, and the `dynamics/` suite 77 passed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. The nested `sentinel_os/` suite was not run (UNKNOWN). Clinical skips recorded upstream are not closed here.
 
 ## Failure behavior and trust
 
-Missing evidence is meant to abstain, not read as normal. EXECUTED 2026-11-16 through `make_engine`: a missing or non-numeric vital sign gave WARNING with escalation and a `DATA_INTEGRITY_FAULT` finding. A missing or invalid age is the exception and fails open: a critical oxygen reading was rated STABLE (see "Known upstream fixes this copy lacks"). Context trust-boundary handling (`sanitize_context`) is in this copy: `observe_consolidated.py` defines it and `evaluate` calls it (INSPECTED 2026-11-16). `UPSTREAM.md` still says this copy lacks it; that text describes the 2026-09-07 state.
+Missing evidence is meant to abstain, not read as normal. EXECUTED 2026-11-16 through `make_engine`: a missing or non-numeric vital sign gave WARNING with escalation and a `DATA_INTEGRITY_FAULT` finding. A missing or invalid age uses generic norms and the engine logs `age_months missing ... using generic norms`. EXECUTED 2026-12-09 at `00ae798`: an SpO2 of 70 with no age, a `None` age, a text age, a negative age and a NaN age each gave WARNING with escalation, the same as with an age of 24 months, and never STABLE. The 2026-11-16 finding that a missing or invalid age fails open (a critical oxygen reading rated STABLE) was not reproduced. Context trust-boundary handling (`sanitize_context`) is in this copy: `observe_consolidated.py` defines it and `evaluate` calls it (INSPECTED 2026-11-16). `UPSTREAM.md` still says this copy lacks it; that text describes the 2026-09-07 state.
 
 ## Documentation
 

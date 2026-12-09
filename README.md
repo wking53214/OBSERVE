@@ -81,6 +81,7 @@ What actually lives in this checkout:
 | `observe_clinical_risk_adapter.py` and `clinical_*` | Clinical wiring. Three files in this tree do not import (EXECUTED 2026-11-16): `clinical_capacity_orchestration_source.py` needs a `perceive_consolidated` module that is not here, and `clinical_governance_ledger_source.py` and `perceive_policy_enforcement_source.py` are reconstructed files that raise a SyntaxError. No root test covers the capacity, ledger or policy adapters. |
 | `perceive_policy_enforcement_*` | PERCEIVE copies / flattened sources — **policy code in an observation repo**. |
 | `docs/CLINICAL_SCORING.md` | Scoring notes. |
+| `dynamics/` | A separate research detector (adult sepsis, PhysioNet 2019), with its own README and tests. Not wired into the root engine; it imports numpy. See `dynamics/README.md`. |
 
 `RiskAdapters.heuristic` (age-adjusted single-vital thresholds) and `behavioral_vaccine` (fixed-threshold syndromes + score modulation) are the extraction source for α. `EscalationPolicy` (dwell, cooldown, one shared regime per patient) is the extraction source for ζ.
 
@@ -138,6 +139,8 @@ No installable package: there is no `pyproject.toml`. Run the root suite from a 
 pip install pytest
 python -m pytest -q test_*.py
 ```
+
+Optional pieces (EXECUTED 2026-12-09, Python 3.13): `pip install -r requirements-cns.txt` adds the CNS gate contract for `cns_connector.py`, and the `dynamics/` suite needs numpy and is run from its own folder (`pip install numpy pytest`, then `cd dynamics && python -m pytest -q`; 77 passed).
 
 The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names nine test files, including `test_observe_gate_sync.py` and `test_domain_signal_validator.py` (added to it on 2026-12-02), and a second step runs `dynamics/` (INSPECTED).
 

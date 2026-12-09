@@ -10,7 +10,7 @@ Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-0
 ## Role Within ≡TACK
 
 - **What it is.** The observation stage: it turns vitals into a regime, risk score and an escalation flag. It is a downstream copy of the engine in `observe-perceive`, plus OBSERVE-only wiring (`observe_engine_gate.py`, `observe_clinical_risk_adapter.py`, `cns_connector.py`).
-- **What it owns.** The choice of when the behavioral engine runs (`observe_engine_gate.py`, currently the `conservative_legacy` rule), and its own clinical adapter wiring. It does not own the engine: `observe_consolidated.py` is a byte-for-byte copy of observe-perceive `d596262`.
+- **What it owns.** The choice of when the behavioral engine runs (`observe_engine_gate.py`, currently the `conservative_legacy` rule), and its own clinical adapter wiring. It does not own the engine: `observe_consolidated.py` is a byte-for-byte copy of observe-perceive `cdb4e41`.
 - **What it contributes.** The observation concept and a reference for the extracted detectors in `interconnected_alpha` and `interconnected_zeta`.
 - **What it does not own.** Authorization, execution, custody, admission, or the orchestrator (observe-perceive). It does not own policy, but PERCEIVE policy files sit in this tree.
 - **Depends on.** observe-perceive (engine source). Optional CNS v4.4.0 for the connector (`requirements-cns.txt`). The nested `sentinel_os/` tree that came from sentinel_os and GSA-815 was retired on 2026-12-02.
@@ -20,7 +20,7 @@ Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-0
 
 ## Known upstream fixes (this copy was re-synced)
 
-**Root engine (re-synced 2026-11-23 to observe-perceive `8d70b95`, which carries new provisional age-band limits; see `UPSTREAM.md`). Earlier note (2026-11-19):** The root engine is observe-perceive `d596262`. Between `d596262` and observe-perceive's head `34894bb` the engine files are unchanged (INSPECTED with `git diff`, 2026-11-19), so the root engine is current. The four escalation fixes that earlier versions of this section listed (cooldown hiding a severity increase, dwell on an already-escalated patient who worsens, escalation state for an unrecorded reading, a hard rule averaged away by history) were part of this re-sync. Re-checking each one against the new engine has not been done.
+**Root engine (re-synced 2026-12-04 to observe-perceive `cdb4e41`, see `VENDORED.md`; before that 2026-11-23 to `8d70b95`, which carries new provisional age-band limits, see `UPSTREAM.md`). Earlier note (2026-11-19):** The root engine was then observe-perceive `d596262`. Between `d596262` and observe-perceive's head `34894bb` the engine files were unchanged (INSPECTED with `git diff`, 2026-11-19), so the root engine was current at that date. The four escalation fixes that earlier versions of this section listed (cooldown hiding a severity increase, dwell on an already-escalated patient who worsens, escalation state for an unrecorded reading, a hard rule averaged away by history) were part of this re-sync. Re-checking each one against the new engine has not been done.
 
 **This re-sync changes scoring and has NOT been clinically reviewed.** On the recorded 600-reading corpus it differs from the old engine on 79 fields; 50 readings change regime or escalation, 43 more cautious and 7 less cautious. See `docs/ENGINE_RESYNC_DIFFERENCES.md` and `docs/ENGINE_RESYNC_DISPOSITIONS.md`. Do not treat the new engine as clinically approved.
 
@@ -75,7 +75,7 @@ What actually lives in this checkout:
 
 | Path | What it is |
 |---|---|
-| `observe_consolidated.py` | The OBSERVE engine: RiskAdapters, EscalationPolicy, fusion. **Copied byte-for-byte from observe-perceive `d596262`** (never edited here), with its seven sibling modules `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`. |
+| `observe_consolidated.py` | The OBSERVE engine: RiskAdapters, EscalationPolicy, fusion. **Copied byte-for-byte from observe-perceive `cdb4e41`** (never edited here), with its seven sibling modules `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`. |
 | `observe_engine_gate.py` | OBSERVE's own: the one place that chooses when the behavioral engine runs (`conservative_legacy`, OBSERVE's rule, until a pediatrician signs off upstream's widened rule). |
 | `clinician_review.py` | OBSERVE's own: records a human reviewer's regime for a verdict as a `CLINICIAN_REVIEW` entry in the engine's audit ledger, beside the system output, which it never changes (`reviewed_regime` gives the reviewer's regime when there is one). A seam, not a validation: nothing here is for clinical use. |
 | `observe_clinical_risk_adapter.py` and `clinical_*` | Clinical wiring. Three files in this tree do not import (EXECUTED 2026-11-16): `clinical_capacity_orchestration_source.py` needs a `perceive_consolidated` module that is not here, and `clinical_governance_ledger_source.py` and `perceive_policy_enforcement_source.py` are reconstructed files that raise a SyntaxError. No root test covers the capacity, ledger or policy adapters. |
@@ -96,7 +96,7 @@ What actually lives in this checkout:
 
 | Gap | Detail |
 |---|---|
-| Engine copies | The root engine is a byte-identical copy of observe-perceive `d596262` (pinned in `VENDORED.md`, checked by `test_observe_invariants.py`). |
+| Engine copies | The root engine is a byte-identical copy of observe-perceive `cdb4e41` (pinned in `VENDORED.md`, checked by `test_observe_invariants.py`). |
 | Clinical skips | Commercial red team: missed/late pediatric detections and sensor-fault gaps recorded as **skipped tests** in the spine. This repo does not close them. |
 | Uncalibrated constants | `PEDIATRIC_NORMS`, dwell, lock_seconds, syndrome weights (`0.40`/`0.35`) — copied into α without independent validation. |
 | Age-adjustment asymmetry | Syndromes not age-adjusted. Preserved, not a bug, but unsafe to treat as a finished clinical model. |
@@ -139,7 +139,7 @@ pip install pytest
 python -m pytest -q test_*.py
 ```
 
-The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names five test files, and a second step runs `dynamics/`; `test_observe_gate_sync.py` and `test_domain_signal_validator.py` are in no CI step (INSPECTED).
+The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names nine test files, including `test_observe_gate_sync.py` and `test_domain_signal_validator.py` (added to it on 2026-12-02), and a second step runs `dynamics/` (INSPECTED).
 
 ## Testing and verification
 

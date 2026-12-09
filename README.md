@@ -5,12 +5,12 @@ Observation and state-assessment code for ≡TACK, with pediatric physiological 
 **Interim metrics (owner statement, 2026-11-30).** The owner states that, until a pediatric clinician reviews the scoring, the thresholds and metrics in use are a common-sense proxy drawn from a public internet search for appropriate pediatric vital-sign measures. This repository does not cite those sources, and a clinician has not verified them. Professional clinical review is required and is not yet done. Nothing here is for clinical use.
 
 
-Status: downstream copy plus a large vendored tree. Last checked 2026-11-19 at commit `32d5620`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
+Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
 
 ## Role Within ≡TACK
 
 - **What it is.** The observation stage: it turns vitals into a regime, risk score and an escalation flag. It is a downstream copy of the engine in `observe-perceive`, plus OBSERVE-only wiring (`observe_engine_gate.py`, `observe_clinical_risk_adapter.py`, `cns_connector.py`).
-- **What it owns.** The choice of when the behavioral engine runs (`observe_engine_gate.py`, currently the `conservative_legacy` rule), and its own clinical adapter wiring. It does not own the engine: `observe_consolidated.py` is a byte-for-byte copy of observe-perceive `d596262`.
+- **What it owns.** The choice of when the behavioral engine runs (`observe_engine_gate.py`, currently the `conservative_legacy` rule), and its own clinical adapter wiring. It does not own the engine: `observe_consolidated.py` is a byte-for-byte copy of observe-perceive `cdb4e41`.
 - **What it contributes.** The observation concept and a reference for the extracted detectors in `interconnected_alpha` and `interconnected_zeta`.
 - **What it does not own.** Authorization, execution, custody, admission, or the orchestrator (observe-perceive). It does not own policy, but PERCEIVE policy files sit in this tree.
 - **Depends on.** observe-perceive (engine source). Optional CNS v4.4.0 for the connector (`requirements-cns.txt`). The nested `sentinel_os/` tree that came from sentinel_os and GSA-815 was retired on 2026-12-02.
@@ -18,9 +18,9 @@ Status: downstream copy plus a large vendored tree. Last checked 2026-11-19 at c
 - **Verified versus declared.** Verified: root copy matches its pins (`VENDORED.md`, checked by `test_observe_invariants.py`). Declared only: the planned order below. The "paired with PERCEIVE" relationship is tested in observe-perceive, on its own copies of the engine and of PERCEIVE (`test_cns_composition.py`, observe-perceive PR #112, open at the time of writing), not here. Nothing in this repo is on the orchestrator path (observe-perceive's `GovernanceOrchestrator`).
 - **Governance and control design.** OBSERVE's output is evidence, not authority. A regime or escalation flag is a signal for a downstream stage. It is not a decision.
 
-## Known upstream fixes this copy lacks
+## Known upstream fixes (this copy was re-synced)
 
-**Root engine (re-synced 2026-11-23 to observe-perceive `8d70b95`, which carries new provisional age-band limits; see `UPSTREAM.md`). Earlier note (2026-11-19):** The root engine is observe-perceive `d596262`. Between `d596262` and observe-perceive's head `34894bb` the engine files are unchanged (INSPECTED with `git diff`, 2026-11-19), so the root engine is current. The four escalation fixes that earlier versions of this section listed (cooldown hiding a severity increase, dwell on an already-escalated patient who worsens, escalation state for an unrecorded reading, a hard rule averaged away by history) were part of this re-sync. Re-checking each one against the new engine has not been done.
+**Root engine (re-synced 2026-12-04 to observe-perceive `cdb4e41`, see `VENDORED.md`; before that 2026-11-23 to `8d70b95`, which carries new provisional age-band limits, see `UPSTREAM.md`). Earlier note (2026-11-19):** The root engine was then observe-perceive `d596262`. Between `d596262` and observe-perceive's head `34894bb` the engine files were unchanged (INSPECTED with `git diff`, 2026-11-19), so the root engine was current at that date. The four escalation fixes that earlier versions of this section listed (cooldown hiding a severity increase, dwell on an already-escalated patient who worsens, escalation state for an unrecorded reading, a hard rule averaged away by history) were part of this re-sync. Re-checking each one against the new engine has not been done.
 
 **This re-sync changes scoring and has NOT been clinically reviewed.** On the recorded 600-reading corpus it differs from the old engine on 79 fields; 50 readings change regime or escalation, 43 more cautious and 7 less cautious. See `docs/ENGINE_RESYNC_DIFFERENCES.md` and `docs/ENGINE_RESYNC_DISPOSITIONS.md`. Do not treat the new engine as clinically approved.
 
@@ -75,12 +75,13 @@ What actually lives in this checkout:
 
 | Path | What it is |
 |---|---|
-| `observe_consolidated.py` | The OBSERVE engine: RiskAdapters, EscalationPolicy, fusion. **Copied byte-for-byte from observe-perceive `d596262`** (never edited here), with its seven sibling modules `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`. |
+| `observe_consolidated.py` | The OBSERVE engine: RiskAdapters, EscalationPolicy, fusion. **Copied byte-for-byte from observe-perceive `cdb4e41`** (never edited here), with its seven sibling modules `cassette.py`, `pediatric_cassette.py`, `kalman_trajectory.py`, `governance_contracts.py`, `clinical_settings.py`, `log_redaction.py` and `logic_stamp.py`. |
 | `observe_engine_gate.py` | OBSERVE's own: the one place that chooses when the behavioral engine runs (`conservative_legacy`, OBSERVE's rule, until a pediatrician signs off upstream's widened rule). |
 | `clinician_review.py` | OBSERVE's own: records a human reviewer's regime for a verdict as a `CLINICIAN_REVIEW` entry in the engine's audit ledger, beside the system output, which it never changes (`reviewed_regime` gives the reviewer's regime when there is one). A seam, not a validation: nothing here is for clinical use. |
 | `observe_clinical_risk_adapter.py` and `clinical_*` | Clinical wiring. Three files in this tree do not import (EXECUTED 2026-11-16): `clinical_capacity_orchestration_source.py` needs a `perceive_consolidated` module that is not here, and `clinical_governance_ledger_source.py` and `perceive_policy_enforcement_source.py` are reconstructed files that raise a SyntaxError. No root test covers the capacity, ledger or policy adapters. |
 | `perceive_policy_enforcement_*` | PERCEIVE copies / flattened sources — **policy code in an observation repo**. |
 | `docs/CLINICAL_SCORING.md` | Scoring notes. |
+| `dynamics/` | A separate research detector (adult sepsis, PhysioNet 2019), with its own README and tests. Not wired into the root engine; it imports numpy. See `dynamics/README.md`. |
 
 `RiskAdapters.heuristic` (age-adjusted single-vital thresholds) and `behavioral_vaccine` (fixed-threshold syndromes + score modulation) are the extraction source for α. `EscalationPolicy` (dwell, cooldown, one shared regime per patient) is the extraction source for ζ.
 
@@ -96,7 +97,7 @@ What actually lives in this checkout:
 
 | Gap | Detail |
 |---|---|
-| Engine copies | The root engine is a byte-identical copy of observe-perceive `d596262` (pinned in `VENDORED.md`, checked by `test_observe_invariants.py`). |
+| Engine copies | The root engine is a byte-identical copy of observe-perceive `cdb4e41` (pinned in `VENDORED.md`, checked by `test_observe_invariants.py`). |
 | Clinical skips | Commercial red team: missed/late pediatric detections and sensor-fault gaps recorded as **skipped tests** in the spine. This repo does not close them. |
 | Uncalibrated constants | `PEDIATRIC_NORMS`, dwell, lock_seconds, syndrome weights (`0.40`/`0.35`) — copied into α without independent validation. |
 | Age-adjustment asymmetry | Syndromes not age-adjusted. Preserved, not a bug, but unsafe to treat as a finished clinical model. |
@@ -128,7 +129,7 @@ observe-perceive:observe_consolidated.py  (LIVE)  ──copied──►  this re
         └── EscalationPolicy   ──► interconnected_zeta
 ```
 
-See `VENDORED.md` / `UPSTREAM.md` if present for the intended relationship.
+See `VENDORED.md` and `UPSTREAM.md` for the intended relationship.
 
 ## Install and quick start
 
@@ -139,15 +140,17 @@ pip install pytest
 python -m pytest -q test_*.py
 ```
 
-The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names five test files, and a second step runs `dynamics/`; `test_observe_gate_sync.py` and `test_domain_signal_validator.py` are in no CI step (INSPECTED).
+Optional pieces (EXECUTED 2026-12-09, Python 3.13): `pip install -r requirements-cns.txt` adds the CNS gate contract for `cns_connector.py`, and the `dynamics/` suite needs numpy and is run from its own folder (`pip install numpy pytest`, then `cd dynamics && python -m pytest -q`; 77 passed).
+
+The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names nine test files, including `test_observe_gate_sync.py` and `test_domain_signal_validator.py` (added to it on 2026-12-02), and a second step runs `dynamics/` (INSPECTED).
 
 ## Testing and verification
 
-EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. The nested `sentinel_os/` suite was not run (UNKNOWN). Clinical skips recorded upstream are not closed here.
+EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. Re-run 2026-12-09 at `00ae798`: 194 passed, 1 skipped without `requirements-cns.txt`, 225 passed with it, and the `dynamics/` suite 77 passed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. The nested `sentinel_os/` suite was not run (UNKNOWN). Clinical skips recorded upstream are not closed here.
 
 ## Failure behavior and trust
 
-Missing evidence is meant to abstain, not read as normal. EXECUTED 2026-11-16 through `make_engine`: a missing or non-numeric vital sign gave WARNING with escalation and a `DATA_INTEGRITY_FAULT` finding. A missing or invalid age is the exception and fails open: a critical oxygen reading was rated STABLE (see "Known upstream fixes this copy lacks"). Context trust-boundary handling (`sanitize_context`) is in this copy: `observe_consolidated.py` defines it and `evaluate` calls it (INSPECTED 2026-11-16). `UPSTREAM.md` still says this copy lacks it; that text describes the 2026-09-07 state.
+Missing evidence is meant to abstain, not read as normal. EXECUTED 2026-11-16 through `make_engine`: a missing or non-numeric vital sign gave WARNING with escalation and a `DATA_INTEGRITY_FAULT` finding. A missing or invalid age uses generic norms and the engine logs `age_months missing ... using generic norms`. EXECUTED 2026-12-09 at `00ae798`: an SpO2 of 70 with no age, a `None` age, a text age, a negative age and a NaN age each gave WARNING with escalation, the same as with an age of 24 months, and never STABLE. The 2026-11-16 finding that a missing or invalid age fails open (a critical oxygen reading rated STABLE) was not reproduced. Context trust-boundary handling (`sanitize_context`) is in this copy: `observe_consolidated.py` defines it and `evaluate` calls it (INSPECTED 2026-11-16). `UPSTREAM.md` still says this copy lacks it; that text describes the 2026-09-07 state.
 
 ## Documentation
 

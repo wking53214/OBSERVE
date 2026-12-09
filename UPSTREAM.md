@@ -19,6 +19,8 @@ Status note (2026-12-02): the `sentinel_os/` subtree was retired to Graveyard
 tree. OBSERVE's own code never imported it. observe-perceive is now the only
 upstream with files here. The rest of this file is the record as it stood.
 
+Status note (2026-12-09): the root engine files are now observe-perceive `cdb4e41` (re-synced 2026-12-04), not the `d596262` named in the table above; `VENDORED.md` has the current pins and hashes.
+
 What was tried on 2026-09-07 and what it showed:
 
 - Syncing every diverged file from sentinel_os and GSA-815 (51 files) and

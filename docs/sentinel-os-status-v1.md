@@ -1,5 +1,5 @@
 # Sentinel OS — Governance Status (v1)
-*As of July 22, 2026 — repo: github.com/wking53214/sentinel_os, main @ 2880729*
+*As of July 22, 2026 — repo: github.com/wking53214/sentinel_os, main @ 2880729* (Historical: this page describes the sentinel_os repository, not OBSERVE, and is not kept current.)
 
 ## What Sentinel OS is
 A domain-agnostic AI-governance platform — a hash-chained, tamper-evident ledger that records and verifies every decision an AI governor makes. IVR/contact-center was the original proving ground; domain-specific logic lives entirely in a swappable "cassette" layer, so the same governance core applies elsewhere.

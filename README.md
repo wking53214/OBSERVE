@@ -5,7 +5,7 @@ Observation and state-assessment code for ≡TACK, with pediatric physiological 
 **Interim metrics (owner statement, 2026-11-30).** The owner states that, until a pediatric clinician reviews the scoring, the thresholds and metrics in use are a common-sense proxy drawn from a public internet search for appropriate pediatric vital-sign measures. This repository does not cite those sources, and a clinician has not verified them. Professional clinical review is required and is not yet done. Nothing here is for clinical use.
 
 
-Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
+Status: downstream copy. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`, except the lines on the retired tree, CI, the CNS gates and the documentation list, re-checked 2026-12-10 against `3e8f73a`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
 
 ## Role Within ≡TACK
 
@@ -15,7 +15,7 @@ Status: downstream copy plus a large vendored tree. Test counts re-run 2026-12-0
 - **What it does not own.** Authorization, execution, custody, admission, or the orchestrator (observe-perceive). It does not own policy, but PERCEIVE policy files sit in this tree.
 - **Depends on.** observe-perceive (engine source). Optional CNS v4.4.0 for the connector (`requirements-cns.txt`). The nested `sentinel_os/` tree that came from sentinel_os and GSA-815 was retired on 2026-12-02.
 - **Depended on by.** UNKNOWN. No consumer was found or inspected.
-- **Verified versus declared.** Verified: root copy matches its pins (`VENDORED.md`, checked by `test_observe_invariants.py`). Declared only: the planned order below. The "paired with PERCEIVE" relationship is tested in observe-perceive, on its own copies of the engine and of PERCEIVE (`test_cns_composition.py`, observe-perceive PR #112, open at the time of writing), not here. Nothing in this repo is on the orchestrator path (observe-perceive's `GovernanceOrchestrator`).
+- **Verified versus declared.** Verified: root copy matches its pins (`VENDORED.md`, checked by `test_observe_invariants.py`). Declared only: the planned order below. The "paired with PERCEIVE" relationship is tested in observe-perceive, on its own copies of the engine and of PERCEIVE (`test_cns_composition.py`, observe-perceive PR #112, merged 2026-11-22 as `5088545`), not here. Nothing in this repo is on the orchestrator path (observe-perceive's `GovernanceOrchestrator`).
 - **Governance and control design.** OBSERVE's output is evidence, not authority. A regime or escalation flag is a signal for a downstream stage. It is not a decision.
 
 ## Known upstream fixes (this copy was re-synced)
@@ -59,7 +59,7 @@ Admission → OBSERVE (this repo / observe_consolidated) → Locks → PERCEIVE 
 
 This is the order the architecture text describes. It differs from what runs: OBSERVE runs before the admission check, the locks are part of OBSERVE, and the engine that runs is observe-perceive's, not this repo's.
 
-Paired with PERCEIVE inside [`observe-perceive`](https://github.com/wking53214/observe-perceive). Named-Keys extraction: [`interconnected_alpha`](https://github.com/wking53214/interconnected_alpha). This repository is **not** on the orchestrator path; it is the observation concept plus a large amount of vendored history. One piece moved the other way: this repo's `cns_connector.py` confirms an OMEGA verdict's evidence by re-running the recorded engines, because `active_engines` lists selected engines, abstaining ones included. That check was ported to observe-perceive as `confirmed_evidence` (PR #112, step 14), where the gates had read selection as evidence.
+Paired with PERCEIVE inside [`observe-perceive`](https://github.com/wking53214/observe-perceive). Named-Keys extraction: [`interconnected_alpha`](https://github.com/wking53214/interconnected_alpha). This repository is **not** on the orchestrator path; it is the observation concept. One piece moved the other way: this repo's `cns_connector.py` confirms an OMEGA verdict's evidence by re-running the recorded engines, because `active_engines` lists selected engines, abstaining ones included. That check was ported to observe-perceive as `confirmed_evidence` (PR #112, step 14), where the gates had read selection as evidence.
 
 ## 2. Full System Scope & Architectural Depth
 
@@ -98,7 +98,7 @@ What actually lives in this checkout:
 | Gap | Detail |
 |---|---|
 | Engine copies | The root engine is a byte-identical copy of observe-perceive `cdb4e41` (pinned in `VENDORED.md`, checked by `test_observe_invariants.py`). |
-| Clinical skips | Commercial red team: missed/late pediatric detections and sensor-fault gaps recorded as **skipped tests** in the spine. This repo does not close them. |
+| Clinical gaps | Commercial red team: missed/late pediatric detections and sensor-fault gaps recorded as expected failures (xfail, `clinical_gaps.py`) in observe-perceive. This repo does not close them. |
 | Uncalibrated constants | `PEDIATRIC_NORMS`, dwell, lock_seconds, syndrome weights (`0.40`/`0.35`) — copied into α without independent validation. |
 | Age-adjustment asymmetry | Syndromes not age-adjusted. Preserved, not a bug, but unsafe to treat as a finished clinical model. |
 | PERCEIVE files in-tree | Observation/policy seam is blurred in the file tree even if the architecture text separates them. |
@@ -142,18 +142,20 @@ python -m pytest -q test_*.py
 
 Optional pieces (EXECUTED 2026-12-09, Python 3.13): `pip install -r requirements-cns.txt` adds the CNS gate contract for `cns_connector.py`, and the `dynamics/` suite needs numpy and is run from its own folder (`pip install numpy pytest`, then `cd dynamics && python -m pytest -q`; 77 passed).
 
-The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI's blocking root step names nine test files, including `test_observe_gate_sync.py` and `test_domain_signal_validator.py` (added to it on 2026-12-02), and a second step runs `dynamics/` (INSPECTED).
+The nested `sentinel_os/` suite and its non-blocking CI step were retired on 2026-12-02. CI (`.github/workflows/tests.yml`, Python 3.12) has two jobs. Job `test`: a blocking root step that names nine test files, including `test_observe_gate_sync.py` and `test_domain_signal_validator.py` (added to it on 2026-12-02); a step that runs `dynamics/`; `ruff check .` (ruff 0.15.22; `ruff.toml` excludes the two reconstructed `*_source.py` records); and `bandit -r . -ll`. Job `cns`: installs `requirements-cns.txt` and runs `test_cns_connector.py` and `test_cns_pin.py` with `OBSERVE_REQUIRE_CNS=1`, so a missing CNS fails instead of skipping. INSPECTED; every step of both jobs passed on `3e8f73a` (Actions run 48410920722).
 
 ## Testing and verification
 
-EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. Re-run 2026-12-09 at `00ae798`: 194 passed, 1 skipped without `requirements-cns.txt`, 225 passed with it, and the `dynamics/` suite 77 passed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. The nested `sentinel_os/` suite was not run (UNKNOWN). Clinical skips recorded upstream are not closed here.
+EXECUTED 2026-11-15 (Python 3.13), root suite `test_*.py`: 155 passed, 1 skipped. Same result on 2026-11-19 at `32d5620`, and 186 passed with `requirements-cns.txt` installed. Re-run 2026-12-09 at `00ae798`: 194 passed, 1 skipped without `requirements-cns.txt`, 225 passed with it, and the `dynamics/` suite 77 passed. That covers the root engine copy, the invariants and pin test, the clinical adapter, the engine gate and the CNS connector. It does not show the engine is clinically correct. Clinical gaps recorded upstream are not closed here.
 
 ## Failure behavior and trust
 
 Missing evidence is meant to abstain, not read as normal. EXECUTED 2026-11-16 through `make_engine`: a missing or non-numeric vital sign gave WARNING with escalation and a `DATA_INTEGRITY_FAULT` finding. A missing or invalid age uses generic norms and the engine logs `age_months missing ... using generic norms`. EXECUTED 2026-12-09 at `00ae798`: an SpO2 of 70 with no age, a `None` age, a text age, a negative age and a NaN age each gave WARNING with escalation, the same as with an age of 24 months, and never STABLE. The 2026-11-16 finding that a missing or invalid age fails open (a critical oxygen reading rated STABLE) was not reproduced. Context trust-boundary handling (`sanitize_context`) is in this copy: `observe_consolidated.py` defines it and `evaluate` calls it (INSPECTED 2026-11-16). `UPSTREAM.md` still says this copy lacks it; that text describes the 2026-09-07 state.
 
+Optional CNS gates (`cns_connector.py`, needs `requirements-cns.txt`). `ObserveCnsGate("alpha")` refuses vitals that fail sensor-plausibility checks before any scoring. `ObserveCnsGate("omega", engine=...)` refuses a verdict that is partial or that no engine backed with evidence, after checking that its audit-ledger entry still hashes to itself and that its decision fingerprint matches the record; built without an engine it never passes a verdict. A refusal a fresh reading can fix is RETRY; anything else is TERMINAL_BREACH. The gates never authorize anything (module docstring; tested by `test_cns_connector.py` in the CI `cns` job).
+
 ## Documentation
 
-`UPSTREAM.md` and `VENDORED.md` (what is copied and from where), `RECONCILE_UPSTREAM_PLAN.md`, `RESILIENCE_INTEGRATION_ASSESSMENT.md`, `docs/CLINICAL_SCORING.md` (for clinical review; not yet reviewed), `docs/CHANGELOG.md`.
+`UPSTREAM.md` and `VENDORED.md` (what is copied and from where), `RECONCILE_UPSTREAM_PLAN.md`, `RESILIENCE_INTEGRATION_ASSESSMENT.md`, `docs/CLINICAL_SCORING.md` (for clinical review; not yet reviewed), `docs/CLINICAL_REVIEW_SHEET_v1.md`, `docs/ENGINE_RESYNC_DIFFERENCES.md` and `docs/ENGINE_RESYNC_DISPOSITIONS.md` (the re-sync scoring changes), `dynamics/README.md`, `docs/CHANGELOG.md`. `docs/sentinel-os-status-v1.md` is a historical page about the sentinel_os repository as of July 2026, not about OBSERVE.
 
 Maintainer: William N. King.

@@ -18,8 +18,8 @@ Generated 2026-09-07. sentinel_os/ subtree: {'unique': 209, 'diverged': 53, 'ide
 
 The root engine and its seven sibling modules are observe-perceive
 `cdb4e418975c02c809bd7e7a67a7ccde79190819`, copied byte-for-byte and never edited here. (Re-synced on 2026-12-04 from
-`8d70b95`; only `observe_consolidated.py` changed. The other seven are byte-identical at both commits.) Since PR-4 of
-`RECONCILE_UPSTREAM_PLAN.md`, `sentinel_os/` holds byte-identical copies of the same eight files. From 2026-10-29
+`8d70b95`; only `observe_consolidated.py` changed. The other seven are byte-identical at both commits.) From PR-4 of
+`RECONCILE_UPSTREAM_PLAN.md` until its retirement on 2026-12-02, `sentinel_os/` held byte-identical copies of the same eight files. From 2026-10-29
 until then a stopgap pinned `sentinel_os/observe_consolidated.py` separately, because it was an older engine
 (`bca7a70`) that still held a worsening patient at WARNING during the escalation lock.
 
@@ -34,8 +34,9 @@ until then a stopgap pinned `sentinel_os/observe_consolidated.py` separately, be
 | root | `log_redaction.py` | `cdb4e41` | `8a499683eef8bfc4c9f4215f6296ee60dfb4fdb059c7d94b94145302b3935b12` |
 | root | `logic_stamp.py` | `cdb4e41` | `ce2ba57778b4a447c822622c3bfe91034056881d3c65f3a634cf9bb7d56abd2b` |
 
-`test_observe_invariants.py::VendoredCopyStaysInSync` fails loudly if a root file stops matching its pin, if any
-`sentinel_os/` copy stops being byte-identical to root, or if a row below stops declaring either `identical`.
+`test_observe_invariants.py::VendoredCopyStaysInSync` fails loudly if a root file stops matching its pin, if
+this file stops recording that pin, or if a root row above stops declaring `identical`. Until 2026-12-02 it also failed if
+any `sentinel_os/` copy stopped being byte-identical to root.
 
 OBSERVE chooses when the behavioral engine runs in one place, `observe_engine_gate.py`: it selects upstream's
 `conservative_legacy` gate (OBSERVE's own rule) until a pediatrician signs off upstream's widened rule. That file is

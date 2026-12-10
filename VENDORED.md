@@ -35,7 +35,7 @@ until then a stopgap pinned `sentinel_os/observe_consolidated.py` separately, be
 | root | `logic_stamp.py` | `cdb4e41` | `ce2ba57778b4a447c822622c3bfe91034056881d3c65f3a634cf9bb7d56abd2b` |
 
 `test_observe_invariants.py::VendoredCopyStaysInSync` fails loudly if a root file stops matching its pin, if
-this file stops recording that pin, or if a root row above stops declaring `identical`. Until 2026-12-02 it also failed if
+this file stops recording that pin, or if the row below for any of those eight files stops declaring `identical`. Until 2026-12-02 it also failed if
 any `sentinel_os/` copy stopped being byte-identical to root.
 
 OBSERVE chooses when the behavioral engine runs in one place, `observe_engine_gate.py`: it selects upstream's

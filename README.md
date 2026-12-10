@@ -5,7 +5,7 @@ Observation and state-assessment code for ≡TACK, with pediatric physiological 
 **Interim metrics (owner statement, 2026-11-30).** The owner states that, until a pediatric clinician reviews the scoring, the thresholds and metrics in use are a common-sense proxy drawn from a public internet search for appropriate pediatric vital-sign measures. This repository does not cite those sources, and a clinician has not verified them. Professional clinical review is required and is not yet done. Nothing here is for clinical use.
 
 
-Status: downstream copy. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`, except the lines on the retired tree, CI, the CNS gates and the documentation list, re-checked 2026-12-10 against `3e8f73a`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
+Status: downstream copy. Test counts re-run 2026-12-09 at commit `00ae798`; the other text was last checked 2026-11-19 at commit `32d5620`, except the lines on the retired tree, observe-perceive PR #112, the clinical gaps, CI, the CNS gates and the documentation list, re-checked 2026-12-10 against `3e8f73a`. This repo's history was rewritten after the 2026-11-15 review; every root file is unchanged by that rewrite. License: Apache-2.0 (`LICENSE`).
 
 ## Role Within ≡TACK
 

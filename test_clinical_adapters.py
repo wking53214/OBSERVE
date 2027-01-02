@@ -2,8 +2,8 @@
 Tests: the capacity, ledger and policy adapters
 ===============================================
 
-Until 2027-01-02 no root test reached these three files. The tests marked xfail are known gaps: each one states what
-the adapter should do and does not do yet. They are strict, so the fix that closes a gap also has to remove its mark.
+Until 2027-01-02 no root test reached these three files. The first tests recorded six known gaps as strict expected
+failures; the adapters were fixed the same day and the marks removed.
 Run: python3 -m pytest test_clinical_adapters.py -v
 """
 
@@ -18,10 +18,6 @@ import perceive_policy_enforcement_adapter as policy
 CRITICAL = {"patient_id": "P-1", "heart_rate": 168.0, "oxygen_saturation": 83.0}
 WARNING = {"patient_id": "P-2", "heart_rate": 90.0, "oxygen_saturation": 85.0}
 NORMAL = {"patient_id": "P-3", "heart_rate": 75.0, "oxygen_saturation": 98.0}
-
-
-def known_gap(reason):
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)
 
 
 # ---------------------------------------------------------------- every adapter: the registration check
@@ -90,20 +86,38 @@ def test_an_unapproved_escalation_is_blocked():
     assert result["final_decision"]["action"] == "escalate_blocked"
 
 
-@known_gap("a busy site defers a critical patient; the source this was adapted from told its capacity step who was critical")
 def test_a_critical_patient_is_not_deferred_when_the_site_is_busy():
-    assert _decide(CRITICAL, 0.95)["final_decision"]["action"] != "escalation_deferred_capacity"
+    result = _decide(CRITICAL, 0.95)
+    assert result["final_decision"]["action"] == "escalate_approved"
+    assert result["capacity_recommendation"]["exempt"] is True and result["governance_verdict"]["evaluated"] is True
 
 
-@known_gap("missing vitals are filled in with normal values")
 def test_missing_vitals_are_not_called_stable():
-    assert _decide({})["observe_verdict"]["regime"] != "stable"
+    verdict = _decide({})["observe_verdict"]
+    assert (verdict["regime"], verdict["escalation_required"]) == ("warning", True)
+    assert verdict["validation_faults"] == ["heart_rate=nonfinite", "oxygen_saturation=nonfinite"]
 
 
-@known_gap("an unreadable (NaN) vital passes every threshold")
-def test_unreadable_vitals_are_not_called_stable():
-    nan = float("nan")
-    assert _decide({"heart_rate": nan, "oxygen_saturation": nan})["observe_verdict"]["regime"] != "stable"
+@pytest.mark.parametrize("bad, fault", [
+    (float("nan"), "nonfinite"), (float("inf"), "nonfinite"), (None, "nonfinite"), ("", "nonfinite"),
+    ("n/a", "nonfinite"), (True, "nonfinite"), ([98], "nonfinite"), (-1, "out_of_range"), (980, "out_of_range"),
+])
+@pytest.mark.parametrize("name", ["heart_rate", "oxygen_saturation"])
+@pytest.mark.parametrize("utilization", [0.5, 0.95])
+def test_one_unreadable_vital_is_escalated_even_when_the_site_is_busy(name, bad, fault, utilization):
+    result = _decide({**NORMAL, name: bad}, utilization)
+    assert result["observe_verdict"]["regime"] == "warning"
+    assert result["observe_verdict"]["validation_faults"] == [f"{name}={fault}"]
+    assert result["final_decision"]["action"] == "escalate_approved"
+
+
+def test_a_number_sent_as_text_is_still_read():
+    assert _decide({"heart_rate": "168", "oxygen_saturation": "83"})["observe_verdict"]["regime"] == "critical"
+
+
+def test_readable_vitals_carry_no_fault():
+    result = _decide(NORMAL, 0.95)
+    assert result["observe_verdict"]["validation_faults"] == [] and result["capacity_recommendation"]["exempt"] is False
 
 
 # ---------------------------------------------------------------- ledger
@@ -160,7 +174,6 @@ def test_ledger_refuses_an_unknown_event_type_and_stores_nothing():
     assert _replay(binder) == []
 
 
-@known_gap("replay hands out the stored records themselves")
 def test_editing_a_replayed_event_does_not_change_the_ledger():
     binder = ledger.CoreOrchestratorBinder()
     _transact(binder, "vitals", {"heart_rate": 80})
@@ -168,12 +181,18 @@ def test_editing_a_replayed_event_does_not_change_the_ledger():
     assert _replay(binder)[0]["delta"]["heart_rate"] == 80
 
 
-@known_gap("the ledger keeps the caller's own provenance object, not a copy")
 def test_editing_the_provenance_afterwards_does_not_change_the_ledger():
     binder, provenance = ledger.CoreOrchestratorBinder(), {"actor_id": "DOC"}
     binder.process({"entity_id": "P-1", "event_type": "vitals", "delta": {}, "provenance": provenance})
     provenance["actor_id"] = "SOMEONE_ELSE"
     assert _replay(binder)[0]["provenance"]["actor_id"] == "DOC"
+
+
+def test_editing_the_committed_event_does_not_change_the_ledger():
+    store = ledger.EventStoreModule()
+    done = store.process({"entity_id": "P-1", "event_type": "vitals", "delta": {"heart_rate": 80}})
+    done["committed_event"]["delta"]["heart_rate"] = 999
+    assert store.process({"action": "replay", "entity_id": "P-1"})["replayed_events"][0]["delta"] == {"heart_rate": 80}
 
 
 # ---------------------------------------------------------------- policy
@@ -225,9 +244,19 @@ def test_each_policy_audit_entry_names_the_one_before_it():
     assert len({e["immutable_hash"] for e in entries}) == 3
 
 
-@known_gap("the audit entry keeps the caller's own request object, not a copy")
 def test_editing_a_request_afterwards_does_not_change_its_audit_entry():
     binder, request = policy.CoreOrchestratorBinder(), _request()
     binder.process({"request": request})
     request["request_type"] = "export_data"
     assert binder.audit_ledger.entries[0]["request_snapshot"]["request_type"] == "escalate_patient"
+
+
+def test_editing_the_policy_result_does_not_change_what_was_stored():
+    binder = policy.CoreOrchestratorBinder()
+    result = binder.process({"request": _request()})
+    result["consensus"]["approved"] = False
+    result["audit_entry"]["request_snapshot"]["request_type"] = "export_data"
+    result["event_record"]["details"]["approved"] = False
+    (entry,), (event,) = binder.audit_ledger.entries, binder.event_store.events
+    assert entry["consensus"]["approved"] is True and entry["request_snapshot"]["request_type"] == "escalate_patient"
+    assert event["details"] == {"approved": True}

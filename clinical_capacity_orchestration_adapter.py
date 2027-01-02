@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import math
 import time
-from typing import Any, Dict, Type
+from typing import Any, Dict, List, Optional, Type
 
 # =====================================================================
 # GOVERNANCE REGISTRY AND DECORATOR
@@ -22,7 +23,30 @@ def register_as_module(cls: Type) -> Type:
 # =====================================================================
 @register_as_module
 class ObserveTelemetryModule:
-   """Evaluates telemetry and vitals to produce clinical risk scores and operational regime classifications."""
+   """Evaluates telemetry and vitals to produce clinical risk scores and operational regime classifications.
+
+   A vital that is missing, unreadable or physically impossible is a fault, never a normal value. Any fault means at
+   least a warning, and an escalation, the same rule `observe_clinical_risk_adapter` applies.
+   """
+   VITALS_PHYSICAL_BOUNDS = {
+       "heart_rate": (0.0, 350.0),
+       "oxygen_saturation": (0.0, 100.0),
+   }
+
+   def _read(self, vitals: Dict[str, Any], name: str, faults: List[str]) -> Optional[float]:
+       raw = vitals.get(name)
+       try:
+           value = math.nan if isinstance(raw, bool) else float(raw)
+       except (TypeError, ValueError, OverflowError):
+           value = math.nan
+       if not math.isfinite(value):
+           faults.append(f"{name}=nonfinite")
+           return None
+       low, high = self.VITALS_PHYSICAL_BOUNDS[name]
+       if not low <= value <= high:
+           faults.append(f"{name}=out_of_range")
+           return None
+       return value
 
    def process(self, payload: Dict[str, Any]) -> Dict[str, Any]:
        headers = payload.setdefault(
@@ -31,16 +55,17 @@ class ObserveTelemetryModule:
        )
        vitals = payload.get("vitals", {})
 
-       heart_rate = float(vitals.get("heart_rate", 80.0))
-       o2_sat = float(vitals.get("oxygen_saturation", 98.0))
+       faults: List[str] = []
+       heart_rate = self._read(vitals, "heart_rate", faults)
+       o2_sat = self._read(vitals, "oxygen_saturation", faults)
 
        risk_score = 0.0
        triggered_rules = []
 
-       if o2_sat < 90.0:
+       if o2_sat is not None and o2_sat < 90.0:
            risk_score += 0.5
            triggered_rules.append("CRITICAL_O2_DESATURATION")
-       if heart_rate > 150.0:
+       if heart_rate is not None and heart_rate > 150.0:
            risk_score += 0.4
            triggered_rules.append("SEVERE_TACHYCARDIA")
 
@@ -48,9 +73,9 @@ class ObserveTelemetryModule:
        regime = (
            "critical"
            if risk_score >= 0.7
-           else ("warning" if risk_score >= 0.3 else "stable")
+           else ("warning" if risk_score >= 0.3 or faults else "stable")
        )
-       escalation_required = risk_score >= 0.3
+       escalation_required = risk_score >= 0.3 or bool(faults)
 
        payload["observe_verdict"] = {
            "risk_score": risk_score,
@@ -58,10 +83,12 @@ class ObserveTelemetryModule:
            "escalation_required": escalation_required,
            "active_engines": ["heuristic", "bayesian", "drift"],
            "triggered_rules": triggered_rules,
+           "validation_faults": faults,
            "audit_hash": "obs_sha256_hash_mock_001",
        }
 
        headers["risk_metrics"]["clinical_risk_score"] = risk_score
+       headers["risk_metrics"]["validation_fault_count"] = len(faults)
        headers["metadata"]["regime"] = regime
        headers["structural_indices"]["escalation_required"] = (
            escalation_required
@@ -71,7 +98,11 @@ class ObserveTelemetryModule:
 
 @register_as_module
 class CapacityModulationModule:
-   """Evaluates system utilization and adjusts capacity modulation reserves."""
+   """Evaluates system utilization and adjusts capacity modulation reserves.
+
+   A busy site may defer a warning. It never defers a critical patient, or one whose vitals could not be read, since
+   that patient may be critical.
+   """
 
    def process(self, payload: Dict[str, Any]) -> Dict[str, Any]:
        headers = payload.setdefault(
@@ -86,8 +117,9 @@ class CapacityModulationModule:
 
        action = "maintain"
        effective_threshold = 0.85
+       exempt = observe_verdict.get("regime") == "critical" or bool(observe_verdict.get("validation_faults"))
 
-       if base_escalate and utilization > 0.8:
+       if base_escalate and utilization > 0.8 and not exempt:
            action = "defer"
            should_escalate = False
        elif risk_score >= 0.7:
@@ -101,7 +133,7 @@ class CapacityModulationModule:
            "effective_threshold": effective_threshold,
            "utilization": utilization,
            "should_escalate": should_escalate,
-           "exempt": False,
+           "exempt": exempt,
        }
 
        headers["risk_metrics"]["system_utilization"] = utilization

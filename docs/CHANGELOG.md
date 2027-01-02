@@ -3,6 +3,16 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2027-01-02 (the six adapter gaps are closed)
+
+- **Capacity adapter**: a busy site no longer defers a critical patient. A
+  heart rate or oxygen reading that is missing, unreadable or physically
+  impossible is no longer replaced by a normal value: it is listed in
+  `validation_faults`, counts as at least a warning, escalates, and is
+  never deferred. A readable warning is still deferred above 80% full.
+- **Ledger and policy adapters**: stored events and audit entries are
+  copied on the way in and out, so a caller cannot change them afterwards.
+
 ## 2027-01-02 (tests for the capacity, ledger and policy adapters)
 
 - **`test_clinical_adapters.py` added** and run by CI. It covers the three

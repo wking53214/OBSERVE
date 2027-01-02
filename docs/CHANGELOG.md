@@ -3,6 +3,14 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2027-01-02 (tests for the capacity, ledger and policy adapters)
+
+- **`test_clinical_adapters.py` added** and run by CI. It covers the three
+  adapters no root test reached. No adapter changed. Six tests are strict
+  expected failures, one for each known gap the work turned up: three in
+  the capacity adapter, two in the ledger, one in the policy adapter. The
+  README's clinical row says what they are.
+
 ## 2027-01-02 (the adapters' registration check is named for what it does)
 
 - **`validate_handshakes` is now `check_modules_registered`** in the four

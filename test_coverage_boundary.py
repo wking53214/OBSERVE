@@ -29,6 +29,8 @@ WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
 # Live and reached by at least one root test, directly or through an import.
 UNDER_TEST = frozenset({
     "cassette.py",
+    "clinical_capacity_orchestration_adapter.py",
+    "clinical_governance_ledger_adapter.py",
     "clinical_settings.py",
     "clinical_signal_validator_adapter.py",
     "clinician_review.py",
@@ -41,15 +43,13 @@ UNDER_TEST = frozenset({
     "observe_consolidated.py",
     "observe_engine_gate.py",
     "pediatric_cassette.py",
-})
-
-# Live (they import) but no root test reaches them. A known gap, recorded in the
-# README's clinical row. Writing a test that reaches one moves it to UNDER_TEST.
-NOT_UNDER_TEST = frozenset({
-    "clinical_capacity_orchestration_adapter.py",
-    "clinical_governance_ledger_adapter.py",
     "perceive_policy_enforcement_adapter.py",
 })
+
+# Live (they import) but no root test reaches them. Empty since 2027-01-02, when
+# test_clinical_adapters.py reached the last three. A live module added without a
+# test goes here, and into the README, until it has one.
+NOT_UNDER_TEST = frozenset()
 
 # Kept records. They do not import (README, clinical row; ruff.toml) and
 # nothing may import them. If one starts importing, decide whether it is live.

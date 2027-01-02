@@ -516,12 +516,12 @@ class VendoredCopyStaysInSync(unittest.TestCase):
     any pin changes unexpectedly.
     """
 
-    # Root: observe-perceive cdb4e418975c02c809bd7e7a67a7ccde79190819 (main on 2026-12-04). Also recorded in VENDORED.md.
-    ROOT_UPSTREAM_COMMIT = "cdb4e418975c02c809bd7e7a67a7ccde79190819"
+    # Root: observe-perceive fb8673ee1d936066c6288866cc335a84eaff2560 (PR #141, 2027-01-02). Also recorded in VENDORED.md.
+    ROOT_UPSTREAM_COMMIT = "fb8673ee1d936066c6288866cc335a84eaff2560"
     ROOT_PINS = {
-        "observe_consolidated.py": "1bae794a02c0924ae837ea29fdbc3fb486ea0327cc5d7c5a80127eb80dcff808",
-        "cassette.py": "71b68245390e6f0706f57546839dbd3c28982d98ed522b1e81df88e3af24f8af",
-        "pediatric_cassette.py": "af9d14d3559849a3e50d8e86c5ca6ef15588e929f4a4f80dfe1ecdd2c34d0157",
+        "observe_consolidated.py": "e6dc0d2b2a0cb9d72341f9912dcb76edf7ed48e206de1328403cf63aeaeddb80",
+        "cassette.py": "ee5deab4ca4dfc969263c9d7beecb709c60bb091303ddc2cce507567556d77ec",
+        "pediatric_cassette.py": "fc33ec5c7f72a2a7eeec54e49f9a3317507c03b9a9ba7f18a4b2638a97072541",
         "kalman_trajectory.py": "03be64ba12cbcb3c9fce5b0e20d839bac83537775bbc1a09f9d6c6f45a2e5e9a",
         "governance_contracts.py": "b483c91bab6a39f2180b69006bad43c525128b3d749b40e1d9db121c4f99b7e2",
         "clinical_settings.py": "6afb3e3557687372c263d3cf86b368eddb1a583561d306b8f6cfa31a962adbc0",

@@ -249,6 +249,10 @@ reading (§5c).
 > bradycardic child needs a second finding worth ≥ 0.20 before the engine
 > escalates without waiting for a confirming reading. Is +0.30 the right weight,
 > or should bradycardia alone bypass?
+> *Since 2027-01-02 a heart rate of exactly 0 is WARNING at least and pages on
+> the first reading (no pulse, or a sensor that is off). That took no clinical
+> limit. Every rate above 0, 20 included, is still scored as described here, so
+> this question is still open.*
 > **Review Q4a.3** — weight ordering: `CRITICAL_O2` 0.50 > `HYPOTHERMIA` 0.40 >
 > `BRADYCARDIA` 0.30 > `TACHYCARDIA`/`WARNING_O2` 0.20 > `TACHYPNEA` 0.15 >
 > `FEVER` 0.10. Does this ranking match clinical ominousness in your population?

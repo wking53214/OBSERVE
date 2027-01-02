@@ -1634,7 +1634,7 @@ class ObserveClinicalEngine:
         # (predecessor ""); the audit ledger still holds every commitment.
         self._state_commitments: Dict[str, str] = {}
         # Reading time of the last page a data-integrity fault caused for each
-        # subject, per page kind ("sensor", "bypass"); see _fault_page. The
+        # subject, per page kind ("sensor", "bypass", "urgent"); see _fault_page and _urgent_page. The
         # EscalationPolicy is never written on such a reading, so it cannot
         # carry this dedup. Evicted with the policy.
         self._patient_fault_paged: Dict[str, Dict[str, datetime]] = {}
@@ -1889,6 +1889,21 @@ class ObserveClinicalEngine:
                 stamps["sensor"] = timestamp
         return True
 
+    def _urgent_page(self, subject: str, timestamp: datetime) -> bool:
+        """Whether a reading with an urgent finding pages: whatever the tracked regime, once per subject for
+        ESCALATION_LOCK_SECONDS of reading time, so a sensor left off is not a page storm. A window that cannot be
+        measured pages, as a bypass does in _fault_page. Never writes the policy."""
+        with self._state_lock:
+            stamps = self._patient_fault_paged.setdefault(subject, {})
+            if "urgent" in stamps:
+                try:
+                    if (timestamp - stamps["urgent"]).total_seconds() < ESCALATION_LOCK_SECONDS:
+                        return False
+                except (TypeError, AttributeError):
+                    pass
+            stamps["urgent"] = timestamp
+        return True
+
     def select_engines(self, vitals: VitalsSnapshot) -> List[str]:
         """Which engines to run. The rule is the DOMAIN's, not the core's.
 
@@ -2111,6 +2126,18 @@ class ObserveClinicalEngine:
                 fused_risk = max(fused_risk, REGIME_RISK_FLOOR[final_regime.value])
                 if first_time and not escalation:
                     escalation = True
+
+        # A finding the domain says needs a person at once (for example a heart rate of zero). Like the floor it reports
+        # WARNING at least, never lowers anything and never writes the policy; unlike it, it pages even for a subject
+        # already tracked at WARNING, because it is news about that subject.
+        urgent_of = cassette_optional_member(self._cassette, "urgent_finding")
+        urgent = urgent_of(recorded) if urgent_of else None
+        if urgent:
+            floor_notes.insert(0, urgent)
+            if _REGIME_SEVERITY[final_regime] < _REGIME_SEVERITY[OperationalRegime.WARNING]:
+                final_regime = OperationalRegime.WARNING
+                fused_risk = max(fused_risk, REGIME_RISK_FLOOR[final_regime.value])
+            escalation = self._urgent_page(subject, recorded.timestamp) or escalation
 
         if escalation:
             moved_up_from_escalated = (_REGIME_SEVERITY[prior_regime] >= _REGIME_SEVERITY[OperationalRegime.WARNING]

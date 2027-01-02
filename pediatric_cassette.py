@@ -59,6 +59,7 @@ HARD_RULE_ENGINE = "heuristic"
 logger = logging.getLogger("PEDIATRIC_CASSETTE")
 #: The name of the finding a reading outside the supported population carries.
 POPULATION_FINDING = "OUTSIDE_SUPPORTED_POPULATION"
+ZERO_HEART_RATE_FINDING = "ZERO_HEART_RATE"
 _UNSET = object()
 _LOGIC_DIGEST: Optional[str] = None
 #: Heuristic scores are sums of decimals (0.2 + 0.2 + 0.15 is 0.55000000000000004), so the margin comparison is made
@@ -262,6 +263,19 @@ class PediatricCassette:
             return ("warning", f"{POPULATION_FINDING}: age {age:g} months is above the supported pediatric "
                                f"population (max {s.max_age_months:g}); assessed on pediatric norms, "
                                "interpret with caution")
+        return None
+
+    def urgent_finding(self, obs: Any) -> Optional[str]:
+        """A finding that needs a person at once whatever the score says, or None.
+
+        A heart rate of exactly zero is either no pulse or a sensor that is off, and somebody has to look either way, so
+        it needs no clinical limit. The heuristic scores it like any low heart rate (+0.30), which alone never pages.
+        The reading is still assessed exactly as before. It is not made a data fault: that would replace the zero with a
+        normal value and could hide the other half of a hard rule. Every heart rate above zero stays with the scoring."""
+        hr = getattr(obs, "heart_rate", None)
+        if isinstance(hr, (int, float)) and not isinstance(hr, bool) and hr == 0:
+            return (f"{ZERO_HEART_RATE_FINDING}: heart rate reads 0; check the patient and check the sensor. "
+                    "The reading is not downgraded.")
         return None
 
     def logic_digest(self) -> str:

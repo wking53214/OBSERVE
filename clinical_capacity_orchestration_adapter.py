@@ -26,7 +26,8 @@ class ObserveTelemetryModule:
    """Evaluates telemetry and vitals to produce clinical risk scores and operational regime classifications.
 
    A vital that is missing, unreadable or physically impossible is a fault, never a normal value. Any fault means at
-   least a warning, and an escalation, the same rule `observe_clinical_risk_adapter` applies.
+   least a warning, and an escalation, the same rule `observe_clinical_risk_adapter` applies. So does a heart rate of
+   zero: no pulse or a sensor that is off, and a person is needed either way. No other low heart rate has a rule here.
    """
    VITALS_PHYSICAL_BOUNDS = {
        "heart_rate": (0.0, 350.0),
@@ -68,14 +69,17 @@ class ObserveTelemetryModule:
        if heart_rate is not None and heart_rate > 150.0:
            risk_score += 0.4
            triggered_rules.append("SEVERE_TACHYCARDIA")
+       no_pulse_read = heart_rate == 0.0
+       if no_pulse_read:
+           triggered_rules.append("ZERO_HEART_RATE")
 
        risk_score = min(risk_score, 1.0)
        regime = (
            "critical"
            if risk_score >= 0.7
-           else ("warning" if risk_score >= 0.3 or faults else "stable")
+           else ("warning" if risk_score >= 0.3 or faults or no_pulse_read else "stable")
        )
-       escalation_required = risk_score >= 0.3 or bool(faults)
+       escalation_required = risk_score >= 0.3 or bool(faults) or no_pulse_read
 
        payload["observe_verdict"] = {
            "risk_score": risk_score,
@@ -100,8 +104,8 @@ class ObserveTelemetryModule:
 class CapacityModulationModule:
    """Evaluates system utilization and adjusts capacity modulation reserves.
 
-   A busy site may defer a warning. It never defers a critical patient, or one whose vitals could not be read, since
-   that patient may be critical.
+   A busy site may defer a warning. It never defers a critical patient, or one whose vitals could not be read or whose
+   heart rate reads zero, since that patient may be critical.
    """
 
    def process(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -117,7 +121,11 @@ class CapacityModulationModule:
 
        action = "maintain"
        effective_threshold = 0.85
-       exempt = observe_verdict.get("regime") == "critical" or bool(observe_verdict.get("validation_faults"))
+       exempt = (
+           observe_verdict.get("regime") == "critical"
+           or bool(observe_verdict.get("validation_faults"))
+           or "ZERO_HEART_RATE" in observe_verdict.get("triggered_rules", [])
+       )
 
        if base_escalate and utilization > 0.8 and not exempt:
            action = "defer"

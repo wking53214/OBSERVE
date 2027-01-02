@@ -200,6 +200,10 @@ class RegimeClassificationModule:
        else:
            dist = fused["regime_distribution"]
            classified_regime = max(dist, key=dist.get)
+           # A heart rate of zero is no pulse or a sensor that is off. Either needs a person, so it is a warning at
+           # least; a critical stays critical. No other low heart rate has a rule here.
+           if payload.get("vitals", {}).get("heart_rate") == 0 and classified_regime != "critical":
+               classified_regime = "warning"
            escalation = classified_regime in ("warning", "critical")
 
        fingerprint_data = {

@@ -3,6 +3,16 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2027-01-02 (a heart rate of 0 always reaches a person)
+
+- **Engine re-synced from observe-perceive `fb8673e` (PR #141)**: a heart
+  rate of exactly 0 is at least a warning and pages on the first reading.
+  It was reported stable before. `VENDORED.md` has the pins.
+- **Capacity and clinical risk adapters**: the same rule. A busy site never
+  defers it, and a critical patient stays critical.
+- Heart rates above 0 are scored as before. A heart rate of 20 alone still
+  pages nobody; `docs/CLINICAL_SCORING.md` Q4a.2 asks a clinician about it.
+
 ## 2027-01-02 (the six adapter gaps are closed)
 
 - **Capacity adapter**: a busy site no longer defers a critical patient. A

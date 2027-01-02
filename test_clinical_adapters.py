@@ -111,6 +111,21 @@ def test_one_unreadable_vital_is_escalated_even_when_the_site_is_busy(name, bad,
     assert result["final_decision"]["action"] == "escalate_approved"
 
 
+@pytest.mark.parametrize("zero", [0, 0.0, "0"])
+@pytest.mark.parametrize("utilization", [0.5, 0.95])
+def test_a_heart_rate_of_zero_is_escalated_even_when_the_site_is_busy(zero, utilization):
+    result = _decide({**NORMAL, "heart_rate": zero}, utilization)
+    verdict = result["observe_verdict"]
+    assert (verdict["regime"], verdict["escalation_required"]) == ("warning", True)
+    assert verdict["triggered_rules"] == ["ZERO_HEART_RATE"] and verdict["validation_faults"] == []
+    assert result["final_decision"]["action"] == "escalate_approved"
+
+
+def test_a_low_but_nonzero_heart_rate_has_no_rule_here():
+    """Recorded, not endorsed: where that line belongs is a clinician's decision (docs/CLINICAL_SCORING.md Q4a.2)."""
+    assert _decide({**NORMAL, "heart_rate": 20})["observe_verdict"]["regime"] == "stable"
+
+
 def test_a_number_sent_as_text_is_still_read():
     assert _decide({"heart_rate": "168", "oxygen_saturation": "83"})["observe_verdict"]["regime"] == "critical"
 

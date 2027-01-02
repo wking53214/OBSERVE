@@ -13,9 +13,8 @@ from typing import Any, Dict, List, Mapping, Tuple, Type
 MODULE_REGISTRY: Dict[str, Type] = {}
 
 def register_as_module(cls: Type) -> Type:
-   """Governance handshake validation decorator."""
+   """Lists the class in MODULE_REGISTRY and marks it registered. This is bookkeeping, not authentication."""
    MODULE_REGISTRY[cls.__name__] = cls
-   setattr(cls, "_gaps_authenticated", True)
    setattr(cls, "_registered", True)
    return cls
 
@@ -185,15 +184,19 @@ class SnapshotManagerModule:
 # =====================================================================
 @register_as_module
 class CoreOrchestratorBinder:
-   """Centralized binding engine validating handshakes and sequencing execution."""
+   """Centralized binding engine checking registration and sequencing execution."""
    def __init__(self) -> None:
        self.event_store = EventStoreModule()
        self.reducer = ClinicalReducerModule()
        self.auditor = GovernanceAuditorModule()
        self.snapshot_manager = SnapshotManagerModule(interval=1)
 
-   def validate_handshakes(self) -> bool:
-       """Validates module authentication before pipeline execution."""
+   def check_modules_registered(self) -> bool:
+       """Checks that each module below was decorated with `register_as_module`.
+
+       It catches a class someone forgot to decorate. It is not a security check: a class marks itself, so this
+       says nothing about who wrote it or whether it was changed.
+       """
        modules = [
            CanonicalSHA256Hasher,
            EventStoreModule,
@@ -202,13 +205,13 @@ class CoreOrchestratorBinder:
            SnapshotManagerModule
        ]
        for mod in modules:
-           if not getattr(mod, "_gaps_authenticated", False):
-               raise PermissionError(f"Handshake failed for module: {mod.__name__}")
+           if not getattr(mod, "_registered", False):
+               raise PermissionError(f"Module is not registered: {mod.__name__}")
        return True
 
    def process(self, payload: Dict[str, Any]) -> Dict[str, Any]:
        """Sequences pipeline execution and outputs serialized clinical summary."""
-       self.validate_handshakes()
+       self.check_modules_registered()
 
        headers = payload.setdefault("_gaps_headers", {
            "metadata": {"orchestrator": self.__class__.__name__, "timestamp": time.time()},

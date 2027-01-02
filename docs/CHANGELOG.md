@@ -3,6 +3,15 @@
 Dated, human-readable summary of notable changes. Git history has the
 full detail; this is the skim version.
 
+## 2027-01-02 (the adapters' registration check is named for what it does)
+
+- **`validate_handshakes` is now `check_modules_registered`** in the four
+  adapters (clinical risk, capacity, ledger, policy). It was described as
+  authentication, but each class is marked by its own decorator, so it can
+  only catch a class nobody registered. What it accepts and refuses is the
+  same; the name, the docstring and the error text changed, and the
+  `_gaps_authenticated` mark is gone (`_registered` was always set with it).
+
 ## 2026-12-04 (engine re-synced from observe-perceive cdb4e41)
 
 - **`observe_consolidated.py` re-synced** (findings DR-G3-005 and

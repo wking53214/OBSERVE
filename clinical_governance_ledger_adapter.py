@@ -54,7 +54,10 @@ class CanonicalSHA256Hasher:
 
 @register_as_module
 class EventStoreModule:
-   """Manages partitioned append-only ledger streams and state hash tracking."""
+   """Manages partitioned append-only ledger streams and state hash tracking.
+
+   What comes in and what goes out is copied, so a caller cannot change a stored event through either.
+   """
    def __init__(self) -> None:
        self._streams: Dict[str, List[Dict[str, Any]]] = {}
        self._heads: Dict[str, str] = {}
@@ -78,7 +81,7 @@ class EventStoreModule:
                "sequence_no": seq_no,
                "event_type": event_type,
                "delta": copy.deepcopy(delta),
-               "provenance": provenance
+               "provenance": copy.deepcopy(provenance)
            }
            prev_hash = self._heads.get(entity_id, CanonicalSHA256Hasher.ROOT_HASH)
            hash_payload = {"event_data": event_record, "previous_hash": prev_hash}
@@ -87,14 +90,14 @@ class EventStoreModule:
            
            stream.append(event_record)
            self._heads[entity_id] = curr_hash
-           payload["committed_event"] = event_record
+           payload["committed_event"] = copy.deepcopy(event_record)
            payload["event_hash"] = curr_hash
            headers["structural_indices"]["head_hash"] = curr_hash
            headers["metadata"]["sequence_number"] = seq_no
        elif action == "replay":
            since_seq = payload.get("since_sequence", 0)
            stream = self._streams.get(entity_id, [])
-           payload["replayed_events"] = [e for e in stream if e["sequence_no"] > since_seq]
+           payload["replayed_events"] = [copy.deepcopy(e) for e in stream if e["sequence_no"] > since_seq]
            
        return payload
 

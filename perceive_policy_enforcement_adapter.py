@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -118,7 +119,10 @@ class ConsensusEngineModule:
 
 @register_as_module
 class AuditLedgerModule:
-   """Generates hash-chained immutable audit ledger entries."""
+   """Generates hash-chained audit ledger entries.
+
+   Each entry holds copies and hands out a copy, so a caller cannot change a stored entry through either.
+   """
 
    def __init__(self) -> None:
        self.chain_hash = hashlib.sha256(b"GENESIS").hexdigest()
@@ -135,8 +139,8 @@ class AuditLedgerModule:
        entry_body = {
            "audit_id": audit_id,
            "timestamp": timestamp,
-           "request_snapshot": request_data,
-           "consensus": consensus_data,
+           "request_snapshot": copy.deepcopy(request_data),
+           "consensus": copy.deepcopy(consensus_data),
            "previous_hash": self.chain_hash
        }
 
@@ -147,7 +151,7 @@ class AuditLedgerModule:
        entry_body["immutable_hash"] = self.chain_hash
        self.entries.append(entry_body)
 
-       payload["audit_entry"] = entry_body
+       payload["audit_entry"] = copy.deepcopy(entry_body)
        headers["structural_indices"]["immutable_audit_hash"] = self.chain_hash
        headers["structural_indices"]["previous_chain_hash"] = entry_body["previous_hash"]
        return payload
@@ -175,7 +179,7 @@ class EventStoreModule:
        }
 
        self.events.append(event_record)
-       payload["event_record"] = event_record
+       payload["event_record"] = copy.deepcopy(event_record)
        headers["metadata"]["event_id"] = event_id
        return payload
 
